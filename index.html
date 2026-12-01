@@ -1,0 +1,2799 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#ff7b00" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="ADM PDV" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <title>Painel ADM — PDV Mercado</title>
+  <style>
+    :root {
+      --bg: #eef1f5;
+      --panel: #ffffff;
+      --panel-2: #f8fafc;
+      --bar-dark: #52565c;
+      --bar-light: #dcdfe4;
+      --orange-1: #ff7b00;
+      --orange-2: #e65c00;
+      --peach-soft: #fff7ed;
+      --border: #cbd5e1;
+      --border-strong: #94a3b8;
+      --text: #141619;
+      --muted: #555b64;
+      --accent: #16a34a;
+      --accent-2: #15803d;
+      --danger: #dc2626;
+      --warn: #d97706;
+      --info: #0284c7;
+      --purple: #7e22ce;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    /* TELA DE PRIMEIRO ACESSO / LOGIN DO ADM (MESMO PADRÃO VISUAL DO SISTEMA) */
+    .adm-auth-screen {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: linear-gradient(135deg, #2b2e33 0%, #4a290c 55%, #2b2e33 100%);
+    }
+
+    .adm-auth-card {
+      width: 100%;
+      max-width: 450px;
+      background: #ffffff;
+      border: 2px solid var(--orange-1);
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 22px 48px rgba(0, 0, 0, 0.35);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .adm-auth-top {
+      background: linear-gradient(90deg, var(--orange-1) 0%, #ff8d1a 55%, var(--orange-2) 100%);
+      padding: 18px 20px;
+      color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 8px;
+      border-bottom: 2px solid #b45309;
+    }
+
+    .adm-auth-logo {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      object-fit: cover;
+      background: #ffffff;
+      border: 2px solid #ffffff;
+      padding: 2px;
+      display: none;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.25);
+    }
+
+    .adm-auth-badge-icon {
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.2);
+      border: 2px solid rgba(255, 255, 255, 0.65);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      font-weight: 900;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
+    }
+
+    .adm-auth-title {
+      font-size: 1.25rem;
+      font-weight: 800;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+    }
+
+    .adm-auth-sub {
+      font-size: 0.82rem;
+      color: #fff7ed;
+      font-weight: 600;
+    }
+
+    .adm-auth-body {
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      background: var(--panel-2);
+    }
+
+    .adm-mode-pill {
+      align-self: flex-start;
+      background: var(--peach-soft);
+      color: var(--orange-2);
+      border: 1px solid #fdba74;
+      font-size: 0.74rem;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+
+    .adm-erro-box {
+      background: #fef2f2;
+      border: 1px solid #fca5a5;
+      color: #b91c1c;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      display: none;
+    }
+
+    .adm-auth-footer {
+      background: var(--bar-dark);
+      color: #e2e8f0;
+      padding: 9px 16px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    #admPainelApp {
+      display: none;
+      min-height: 100vh;
+      flex-direction: column;
+    }
+
+    header {
+      background: linear-gradient(90deg, var(--orange-1) 0%, #ff8d1a 55%, var(--orange-2) 100%);
+      border-bottom: 2px solid #b45309;
+      padding: 12px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      box-shadow: 0 3px 12px rgba(15, 23, 42, 0.12);
+    }
+
+    .brand {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: #ffffff;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+    }
+
+    .brand-logo {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid #ffffff;
+      background: #ffffff;
+      padding: 2px;
+      display: none;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+    }
+
+    .pill {
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.2);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.45);
+    }
+
+    .nav-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    button {
+      cursor: pointer;
+      border: 1px solid rgba(0, 0, 0, 0.16);
+      border-radius: 7px;
+      padding: 8px 13px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      color: var(--text);
+      background: #ffffff;
+      transition: 0.14s ease;
+    }
+
+    button:hover { filter: brightness(0.97); transform: translateY(-0.5px); }
+    button.active {
+      background: var(--bar-dark);
+      color: #ffffff;
+      border-color: #334155;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+    }
+    .btn-primary { background: var(--accent); color: #ffffff; border-color: var(--accent-2); }
+    .btn-primary:hover { background: var(--accent-2); color: #ffffff; }
+    .btn-danger { background: #fef2f2; border-color: #fca5a5; color: #b91c1c; }
+    .btn-danger:hover { background: var(--danger); border-color: var(--danger); color: #ffffff; }
+    .btn-danger-solid { background: var(--danger); border-color: #991b1b; color: #ffffff; }
+    .btn-danger-solid:hover { background: #b91c1c; color: #ffffff; }
+    .btn-warn { background: #fffbeb; border-color: #fcd34d; color: #b45309; }
+    .btn-warn:hover { background: var(--warn); border-color: var(--warn); color: #ffffff; }
+    .btn-info { background: #f0f9ff; border-color: #7dd3fc; color: #0369a1; }
+    .btn-info:hover { background: var(--info); border-color: var(--info); color: #ffffff; }
+    .btn-dark { background: var(--bar-dark); border-color: #334155; color: #ffffff; }
+    .btn-dark:hover { background: #3f4348; color: #ffffff; }
+
+    .container {
+      max-width: 1360px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 18px 20px 36px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+    }
+
+    .pagto-cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px;
+    }
+
+    .pagto-mini {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--orange-1);
+      border-radius: 10px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .kpi {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--orange-1);
+      border-radius: 10px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+    }
+
+    .kpi-label { font-size: 0.78rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.3px; }
+    .kpi-value { font-size: 1.45rem; font-weight: 800; color: var(--accent-2); }
+    .kpi-sub { font-size: 0.78rem; color: var(--muted); }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+
+    .card-head {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 10px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    .card-head h3 {
+      font-size: 1rem;
+      font-weight: 800;
+      color: #1e293b;
+    }
+
+    .adm-split-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 14px;
+    }
+
+    .adm-subbox {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--orange-1);
+      border-radius: 10px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .adm-subbox-danger {
+      background: #fef2f2;
+      border: 1px solid #fca5a5;
+      border-left: 4px solid var(--danger);
+      border-radius: 10px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .mode-switch {
+      display: inline-flex;
+      background: var(--bar-light);
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 3px;
+      gap: 4px;
+    }
+
+    .mode-btn {
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 0.82rem;
+      background: transparent;
+      color: var(--muted);
+      border-color: transparent;
+    }
+
+    .mode-btn.active-mode {
+      background: var(--orange-1);
+      color: #ffffff;
+      font-weight: 700;
+      border-color: var(--orange-2);
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      align-items: end;
+    }
+
+    .func-form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      gap: 10px;
+      align-items: end;
+    }
+
+    .estab-grid {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 16px;
+    }
+
+    @media (max-width: 920px) {
+      .estab-grid { grid-template-columns: 1fr; }
+    }
+
+    .estab-fields {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    @media (max-width: 640px) {
+      .estab-fields { grid-template-columns: 1fr; }
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field-group.full {
+      grid-column: 1 / -1;
+    }
+
+    .field-group label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #334155;
+    }
+
+    .input-with-btn {
+      display: flex;
+      gap: 6px;
+    }
+
+    input, select, textarea {
+      background: #ffffff;
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      border-radius: 6px;
+      padding: 8px 11px;
+      font-size: 0.9rem;
+      outline: none;
+      width: 100%;
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 70px;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--orange-1);
+      box-shadow: 0 0 0 2px rgba(255, 123, 0, 0.16);
+    }
+
+    .logo-upload-box {
+      background: var(--panel-2);
+      border: 1.5px dashed var(--border-strong);
+      border-radius: 10px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      text-align: center;
+    }
+
+    .logo-preview-img {
+      width: 132px;
+      height: 132px;
+      object-fit: contain;
+      border-radius: 10px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      padding: 8px;
+    }
+
+    .pix-qr-box {
+      margin-top: 10px;
+      background: var(--peach-soft);
+      border: 1px dashed #fdba74;
+      border-radius: 8px;
+      padding: 10px 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .pix-qr-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .pix-qr-preview {
+      width: 78px;
+      height: 78px;
+      object-fit: contain;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 4px;
+    }
+
+    .pix-qr-placeholder {
+      width: 78px;
+      height: 78px;
+      border-radius: 8px;
+      background: #ffffff;
+      border: 1px dashed var(--border-strong);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--muted);
+      text-align: center;
+      padding: 4px;
+    }
+
+    .estab-preview-card {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--orange-1);
+      border-radius: 10px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .helper-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--peach-soft);
+      border: 1px solid #fed7aa;
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 0.84rem;
+      color: #334155;
+    }
+
+    .caixa-banner {
+      background: #f0fdf4;
+      border: 1px solid #86efac;
+      border-radius: 8px;
+      padding: 12px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.88rem;
+      color: #14532d;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #ffffff;
+    }
+
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th, td { padding: 10px 12px; border-bottom: 1px solid #e2e8f0; text-align: left; }
+    th { background: var(--bar-light); color: #1e293b; font-size: 0.78rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.25px; }
+    tbody tr:hover { background: #f8fafc; }
+
+    .tag-ok {
+      background: #dcfce7;
+      color: #15803d;
+      border: 1px solid #86efac;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+    }
+
+    .tag-low {
+      background: #fef3c7;
+      color: #b45309;
+      border: 1px solid #fcd34d;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+    }
+
+    .tag-zero {
+      background: #fee2e2;
+      color: #b91c1c;
+      border: 1px solid #fca5a5;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+    }
+
+    .tag-info {
+      background: #e0f2fe;
+      color: #0369a1;
+      border: 1px solid #7dd3fc;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+    }
+
+    .section { display: none; }
+    .section.active { display: flex; flex-direction: column; gap: 16px; }
+
+    .actions-cell { display: flex; gap: 6px; flex-wrap: wrap; }
+    .btn-sm { padding: 5px 9px; font-size: 0.78rem; }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.58);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 60;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      background: #ffffff;
+      color: var(--text);
+      border: 2px solid var(--orange-1);
+      border-radius: 10px;
+      width: 100%;
+      max-width: 560px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
+    }
+  </style>
+</head>
+<body>
+  <!-- TELA DE PRIMEIRO ACESSO / LOGIN DO ADM -->
+  <section id="admAuthScreen" class="adm-auth-screen">
+    <div class="adm-auth-card">
+      <div class="adm-auth-top">
+        <img id="authLogo" class="adm-auth-logo" alt="Logo do Estabelecimento" />
+        <div id="authBadgeIcon" class="adm-auth-badge-icon">🛡️</div>
+        <div id="authEstabNome" class="adm-auth-title">Painel ADM — PDV Mercado</div>
+        <div id="authSubtitulo" class="adm-auth-sub">Controle Administrativo & Gestão do Sistema</div>
+      </div>
+
+      <div class="adm-auth-body">
+        <span id="admModoPill" class="adm-mode-pill">Primeiro Acesso</span>
+        <div id="admAuthErro" class="adm-erro-box"></div>
+
+        <!-- FORMULÁRIO DE PRIMEIRO ACESSO (QUANDO NÃO HÁ CONTA ADM) -->
+        <form id="formPrimeiroAcessoAdm" onsubmit="cadastrarPrimeiroAcessoAdm(event)" style="display:none; flex-direction:column; gap:12px;">
+          <div style="background:var(--peach-soft); border:1px solid #fed7aa; border-radius:8px; padding:10px 12px; font-size:0.82rem; color:#334155;">
+            Nenhuma conta de administrador foi encontrada. Crie o seu <b>Usuário</b> e <b>Senha</b> de ADM para liberar o painel.
+          </div>
+
+          <div class="field-group">
+            <label for="primeiroAdmUsuario">Criar Usuário do ADM</label>
+            <input id="primeiroAdmUsuario" type="text" placeholder="Ex: admin ou nome do dono" required autocomplete="username" />
+          </div>
+
+          <div class="field-group">
+            <label for="primeiroAdmSenha">Criar Senha do ADM</label>
+            <div class="input-with-btn">
+              <input id="primeiroAdmSenha" type="password" placeholder="Mínimo de 4 caracteres" required autocomplete="new-password" />
+              <button type="button" class="btn-sm" onclick="alternarVisibilidadeSenha('primeiroAdmSenha', this)">Ver</button>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label for="primeiroAdmConfirmar">Confirmar Senha</label>
+            <input id="primeiroAdmConfirmar" type="password" placeholder="Digite a senha novamente" required autocomplete="new-password" />
+          </div>
+
+          <button type="submit" class="btn-primary" style="padding:10px 14px; font-size:0.92rem;">
+            ✅ Concluir Primeiro Acesso e Entrar
+          </button>
+        </form>
+
+        <!-- FORMULÁRIO DE LOGIN (QUANDO JÁ EXISTE CONTA ADM) -->
+        <form id="formLoginAdm" onsubmit="efetuarLoginAdm(event)" style="display:none; flex-direction:column; gap:12px;">
+          <div class="field-group">
+            <label for="loginAdmUsuario">Usuário do ADM</label>
+            <input id="loginAdmUsuario" type="text" placeholder="Digite seu usuário de ADM" required autocomplete="username" />
+          </div>
+
+          <div class="field-group">
+            <label for="loginAdmSenha">Senha do ADM</label>
+            <div class="input-with-btn">
+              <input id="loginAdmSenha" type="password" placeholder="Digite sua senha" required autocomplete="current-password" />
+              <button type="button" class="btn-sm" onclick="alternarVisibilidadeSenha('loginAdmSenha', this)">Ver</button>
+            </div>
+          </div>
+
+          <button type="submit" class="btn-primary" style="padding:10px 14px; font-size:0.92rem;">
+            🔓 Entrar no Painel ADM
+          </button>
+        </form>
+      </div>
+
+      <div class="adm-auth-footer">
+        <span>Acesso Restrito à Administração</span>
+        <span id="admAuthStatusTag">Firestore + Local</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- APLICAÇÃO PRINCIPAL DO PAINEL ADM -->
+  <div id="admPainelApp">
+    <header>
+      <div class="brand">
+        <img id="headerLogo" class="brand-logo" alt="Logo do Estabelecimento" />
+        <span id="headerTitulo">⚙️ Painel ADM — PDV Mercado</span>
+        <span id="admUsuarioLogadoPill" class="pill">ADM</span>
+        <span id="firebaseStatusPill" class="pill">🔥 Firestore Conectando...</span>
+      </div>
+      <div class="nav-tabs">
+        <button id="tab-dashboard" class="active" onclick="switchTab('dashboard')">Visão Geral</button>
+        <button id="tab-produtos" onclick="switchTab('produtos')">Produtos & Estoque</button>
+        <button id="tab-vendas" onclick="switchTab('vendas')">Relatório de Vendas</button>
+        <button id="tab-pagamentos" onclick="switchTab('pagamentos')">Formas de Pagamento</button>
+        <button id="tab-funcionarios" onclick="switchTab('funcionarios')">Funcionários</button>
+        <button id="tab-estabelecimento" onclick="switchTab('estabelecimento')">Estabelecimento</button>
+        <button id="tab-config" onclick="switchTab('config')">Backup & Acesso ADM</button>
+        <button type="button" class="btn-dark btn-sm" onclick="bloquearPainelAdm()">🔒 Bloquear</button>
+      </div>
+    </header>
+
+    <main class="container">
+      <section class="kpi-grid" id="kpiGrid"></section>
+
+      <!-- ABA 1: VISÃO GERAL -->
+      <section id="sec-dashboard" class="section active">
+        <div class="card">
+          <div class="card-head">
+            <h3>Resumo por Forma de Pagamento (Pix, Cartão Crédito, Cartão Débito, Dinheiro)</h3>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button class="btn-info" onclick="sincronizarAgoraComNuvem()">🔄 Sincronizar Nuvem</button>
+              <button class="btn-info" onclick="renderAll()">Atualizar Dados</button>
+            </div>
+          </div>
+          <div id="pagtoCardsGrid" class="pagto-cards-grid"></div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Forma de Pagamento</th>
+                  <th>Qtd. de Vendas</th>
+                  <th>Total Arrecadado</th>
+                </tr>
+              </thead>
+              <tbody id="pagtoResumoBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h3>Auditoria de Ações dos Operadores no Caixa (Aberturas, Vendas, Sangrias, Entradas e Fechamentos)</h3>
+            <select id="filtroAuditoriaDash" style="width:auto;" onchange="renderAuditoriaGeral()">
+              <option value="TODAS">Todas as ações</option>
+              <option value="ABERTURA_CAIXA">Abertura de Caixa</option>
+              <option value="VENDA">Vendas</option>
+              <option value="SANGRIA">Sangrias</option>
+              <option value="ENTRADA">Entradas de Dinheiro</option>
+              <option value="FECHAMENTO_CAIXA">Fechamento de Caixa</option>
+            </select>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Data / Hora</th>
+                  <th>Operador (CPF)</th>
+                  <th>Ação</th>
+                  <th>Valor</th>
+                  <th>Motivo / Detalhes</th>
+                </tr>
+              </thead>
+              <tbody id="auditoriaGeralBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h3>Alertas de Estoque (Baixo ou Zerado)</h3>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Código</th>
+                  <th>Produto</th>
+                  <th>Estoque Atual</th>
+                  <th>Status</th>
+                  <th>Ação Rápida</th>
+                </tr>
+              </thead>
+              <tbody id="alertasEstoqueBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ABA 2: PRODUTOS & ESTOQUE -->
+      <section id="sec-produtos" class="section">
+        <div class="card">
+          <div class="card-head">
+            <h3>Cadastrar Novo Produto</h3>
+            <div class="mode-switch">
+              <button type="button" id="btnModoBipador" class="mode-btn active-mode" onclick="setModoCadastro('bipador')">
+                🔫 Pelo Bipador
+              </button>
+              <button type="button" id="btnModoManual" class="mode-btn" onclick="setModoCadastro('manual')">
+                ✍️ Manual
+              </button>
+            </div>
+          </div>
+
+          <div class="helper-bar">
+            <span id="modoDescricao">
+              <b>Modo Bipador ativo:</b> Bipe o código de barras do produto. Ao apertar <b>ENTER</b>, o foco vai direto para o <b>Nome do Produto</b>.
+            </span>
+            <span id="previewMargemCadastro" style="color:var(--accent-2); font-weight:700;">Margem estimada: R$ 0,00 (0%)</span>
+          </div>
+
+          <form id="formNovoProduto" class="form-row" onsubmit="criarProduto(event)">
+            <div class="field-group">
+              <label for="novoCodigo">Código / Barras</label>
+              <div class="input-with-btn">
+                <input id="novoCodigo" type="text" placeholder="Bipe ou digite o código" required autocomplete="off" />
+                <button type="button" id="btnGerarCodigo" class="btn-info btn-sm" style="display:none; white-space:nowrap;" onclick="gerarCodigoAutomatico()">
+                  Gerar
+                </button>
+              </div>
+            </div>
+
+            <div class="field-group">
+              <label for="novoNome">Nome do Produto</label>
+              <input id="novoNome" type="text" placeholder="Ex: Arroz Branco 5kg" required />
+            </div>
+
+            <div class="field-group">
+              <label for="novoCusto">Preço de Custo (R$)</label>
+              <input id="novoCusto" type="number" step="0.01" min="0" placeholder="0,00" required oninput="atualizarPreviewMargem()" />
+            </div>
+
+            <div class="field-group">
+              <label for="novoPreco">Preço de Venda (R$)</label>
+              <input id="novoPreco" type="number" step="0.01" min="0.01" placeholder="0,00" required oninput="atualizarPreviewMargem()" />
+            </div>
+
+            <div class="field-group">
+              <label for="novoEstoque">Estoque Inicial</label>
+              <input id="novoEstoque" type="number" step="1" min="0" placeholder="0" required />
+            </div>
+
+            <button type="submit" class="btn-primary">+ Salvar Produto</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h3>Catálogo e Controle de Estoque</h3>
+            <input id="filtroProduto" type="text" placeholder="Buscar produto por nome ou código..." style="max-width:300px;" oninput="renderProdutos()" />
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Código</th>
+                  <th>Produto</th>
+                  <th>Custo</th>
+                  <th>Venda</th>
+                  <th>Lucro / Margem</th>
+                  <th>Estoque</th>
+                  <th>Status</th>
+                  <th>Ações</th>
+                </tr>
+              </thead>
+              <tbody id="produtosAdmBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ABA 3: RELATÓRIO DE VENDAS -->
+      <section id="sec-vendas" class="section">
+        <div class="card">
+          <div class="card-head">
+            <h3>Histórico de Vendas</h3>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <select id="filtroPagto" style="width:auto;" onchange="renderVendas()">
+                <option value="TODAS">Todas as formas</option>
+                <option value="Pix">Pix</option>
+                <option value="Cartão Crédito">Cartão Crédito</option>
+                <option value="Cartão Débito">Cartão Débito</option>
+                <option value="Dinheiro">Dinheiro</option>
+              </select>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Data / Hora</th>
+                  <th>Itens</th>
+                  <th>Pagamento</th>
+                  <th>Total</th>
+                  <th>Ações</th>
+                </tr>
+              </thead>
+              <tbody id="vendasAdmBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ABA 4: FORMAS DE PAGAMENTO -->
+      <section id="sec-pagamentos" class="section">
+        <div class="card">
+          <div class="card-head">
+            <h3>Configuração das Formas de Pagamento</h3>
+            <span style="font-size:0.82rem; color:var(--muted);">Pix, Cartão Crédito, Cartão Débito e Dinheiro</span>
+          </div>
+          <p style="color:var(--muted); font-size:0.88rem;">
+            Defina quais formas de pagamento ficam ativas no caixa, adicione chave/observação e envie a imagem do QR Code do Pix para aparecer na tela do PDV.
+          </p>
+          <input id="inputPixQrCodeArquivo" type="file" accept="image/*" style="display:none;" onchange="handleUploadPixQrCode(event)" />
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Forma de Pagamento</th>
+                  <th>Status</th>
+                  <th>Detalhe / Chave / Observação & QR Code Pix</th>
+                  <th>Ações</th>
+                </tr>
+              </thead>
+              <tbody id="configPagamentosBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ABA 5: FUNCIONÁRIOS -->
+      <section id="sec-funcionarios" class="section">
+        <div class="card">
+          <div class="card-head">
+            <h3>Adicionar Funcionário & Credenciais de Login (CPF + Senha)</h3>
+            <span id="resumoFuncionarios" style="font-size:0.84rem; color:var(--accent-2); font-weight:700;">0 funcionário(s)</span>
+          </div>
+
+          <div id="statusCaixaBanner" class="caixa-banner"></div>
+
+          <form id="formNovoFuncionario" class="func-form-grid" onsubmit="criarFuncionario(event)">
+            <div class="field-group">
+              <label for="funcNome">Nome Completo</label>
+              <input id="funcNome" type="text" placeholder="Ex: Maria da Silva" required />
+            </div>
+
+            <div class="field-group">
+              <label for="funcCpf">CPF (Login do Funcionário)</label>
+              <input id="funcCpf" type="text" placeholder="000.000.000-00" required oninput="mascararCpfInput(this)" />
+            </div>
+
+            <div class="field-group">
+              <label for="funcSenha">Senha (Definida pelo ADM)</label>
+              <div class="input-with-btn">
+                <input id="funcSenha" type="password" placeholder="Crie a senha" required autocomplete="new-password" />
+                <button type="button" class="btn-sm" onclick="alternarVisibilidadeSenha('funcSenha', this)">Ver</button>
+                <button type="button" class="btn-info btn-sm" onclick="gerarSenhaAleatoria('funcSenha')">Gerar</button>
+              </div>
+            </div>
+
+            <div class="field-group">
+              <label for="funcCargo">Cargo / Função</label>
+              <input id="funcCargo" type="text" placeholder="Ex: Operador(a) de Caixa" required />
+            </div>
+
+            <div class="field-group">
+              <label for="funcTurno">Turno</label>
+              <select id="funcTurno">
+                <option value="Manhã">Manhã</option>
+                <option value="Tarde">Tarde</option>
+                <option value="Noite">Noite</option>
+                <option value="Integral">Integral</option>
+              </select>
+            </div>
+
+            <div class="field-group">
+              <label for="funcTelefone">Telefone / WhatsApp</label>
+              <input id="funcTelefone" type="text" placeholder="(19) 99999-9999" oninput="mascararTelefoneInput(this)" />
+            </div>
+
+            <div class="field-group">
+              <label for="funcSalario">Salário / Remuneração (R$)</label>
+              <input id="funcSalario" type="number" step="0.01" min="0" placeholder="0,00" />
+            </div>
+
+            <button type="submit" class="btn-primary">+ Cadastrar Funcionário</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h3>Equipe Cadastrada & Acessos</h3>
+            <input id="filtroFuncionario" type="text" placeholder="Buscar por nome, CPF ou cargo..." style="max-width:300px;" oninput="renderFuncionarios()" />
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Nome</th>
+                  <th>Login (CPF)</th>
+                  <th>Senha ADM</th>
+                  <th>Cargo</th>
+                  <th>Turno</th>
+                  <th>Contato</th>
+                  <th>Salário</th>
+                  <th>Status</th>
+                  <th>Ações</th>
+                </tr>
+              </thead>
+              <tbody id="funcionariosBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h3>Registro de Movimentações dos Operadores (Sangrias, Entradas, Aberturas e Fechamentos)</h3>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Data / Hora</th>
+                  <th>Operador</th>
+                  <th>CPF</th>
+                  <th>Tipo</th>
+                  <th>Valor</th>
+                  <th>Motivo / Observação</th>
+                </tr>
+              </thead>
+              <tbody id="movCaixaBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ABA 6: DADOS DO ESTABELECIMENTO -->
+      <section id="sec-estabelecimento" class="section">
+        <div class="card">
+          <div class="card-head">
+            <h3>Dados do Estabelecimento & Logo</h3>
+            <span style="font-size:0.82rem; color:var(--muted);">Salvo no Firestore e localmente sem necessidade de link de imagem</span>
+          </div>
+
+          <form id="formEstabelecimento" class="estab-grid" onsubmit="salvarEstabelecimento(event)">
+            <div class="estab-fields">
+              <div class="field-group full">
+                <label for="estabNome">Nome do Estabelecimento (Nome Fantasia)</label>
+                <input id="estabNome" type="text" placeholder="Ex: Mercadinho Central Limeira" required oninput="atualizarPreviewEstab()" />
+              </div>
+
+              <div class="field-group full">
+                <label for="estabRazao">Razão Social / Responsável (Opcional)</label>
+                <input id="estabRazao" type="text" placeholder="Ex: Nome Completo ou Razão Social" oninput="atualizarPreviewEstab()" />
+              </div>
+
+              <div class="field-group">
+                <label for="estabTipoDoc">Tipo de Documento</label>
+                <select id="estabTipoDoc" onchange="mascararDocumento()">
+                  <option value="CNPJ">CNPJ</option>
+                  <option value="CPF">CPF</option>
+                </select>
+              </div>
+
+              <div class="field-group">
+                <label for="estabDoc" id="labelEstabDoc">CNPJ</label>
+                <input id="estabDoc" type="text" placeholder="00.000.000/0001-00" required oninput="mascararDocumento()" />
+              </div>
+
+              <div class="field-group">
+                <label for="estabTelefone">Telefone / WhatsApp</label>
+                <input id="estabTelefone" type="text" placeholder="(19) 99999-9999" oninput="atualizarPreviewEstab()" />
+              </div>
+
+              <div class="field-group">
+                <label for="estabCep">CEP</label>
+                <input id="estabCep" type="text" placeholder="13480-000" oninput="atualizarPreviewEstab()" />
+              </div>
+
+              <div class="field-group full">
+                <label for="estabEndereco">Endereço Completo (Rua, Número, Bairro, Cidade - UF)</label>
+                <input id="estabEndereco" type="text" placeholder="Ex: Rua Exemplo, 123 - Jardim Nova Conquista, Limeira - SP" oninput="atualizarPreviewEstab()" />
+              </div>
+
+              <div class="field-group full">
+                <label for="estabMensagem">Mensagem do Cupom / Rodapé</label>
+                <textarea id="estabMensagem" placeholder="Ex: Obrigado pela preferência! Volte sempre." oninput="atualizarPreviewEstab()"></textarea>
+              </div>
+
+              <div class="field-group full" style="flex-direction:row; gap:10px; flex-wrap:wrap;">
+                <button type="submit" class="btn-primary">Salvar Dados do Estabelecimento</button>
+                <button type="button" class="btn-danger" onclick="limparDadosEstabelecimento()">Limpar Dados</button>
+              </div>
+            </div>
+
+            <div style="display:flex; flex-direction:column; gap:12px;">
+              <div class="logo-upload-box">
+                <img id="previewLogoImg" class="logo-preview-img" src="" alt="Prévia da logo" style="display:none;" />
+                <div id="semLogoPlaceholder" style="color:var(--muted); font-size:0.88rem;">
+                  Nenhuma logo enviada ainda
+                </div>
+                <input id="inputLogoArquivo" type="file" accept="image/*" style="display:none;" onchange="handleUploadLogo(event)" />
+                <div style="display:flex; gap:8px; flex-wrap:wrap; justify-content:center;">
+                  <button type="button" class="btn-info btn-sm" onclick="document.getElementById('inputLogoArquivo').click()">
+                    📁 Enviar Logo (Imagem)
+                  </button>
+                  <button type="button" class="btn-danger btn-sm" onclick="removerLogo()">
+                    Remover Logo
+                  </button>
+                </div>
+                <span style="font-size:0.76rem; color:var(--muted);">PNG, JPG, WEBP ou SVG (recomendado até 1 MB)</span>
+              </div>
+
+              <div class="estab-preview-card" id="previewEstabBox"></div>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- ABA 7: BACKUP & ACESSO ADM -->
+      <section id="sec-config" class="section">
+        <div class="card">
+          <div class="card-head">
+            <h3>Acesso e Credenciais do Administrador</h3>
+            <span id="infoUsuarioAdmAtual" style="font-size:0.84rem; color:var(--orange-2); font-weight:800;"></span>
+          </div>
+
+          <div class="adm-split-grid">
+            <!-- ALTERAR USUÁRIO E SENHA DO ADM -->
+            <form class="adm-subbox" onsubmit="alterarCredenciaisAdm(event)">
+              <div style="font-size:0.94rem; font-weight:800; color:#1e293b;">🔑 Alterar Usuário e Senha do ADM</div>
+              <div style="font-size:0.8rem; color:var(--muted);">
+                Confirme sua senha atual para alterar o usuário de login ou definir uma nova senha.
+              </div>
+
+              <div class="field-group">
+                <label for="altAdmSenhaAtual">Senha Atual do ADM</label>
+                <input id="altAdmSenhaAtual" type="password" placeholder="Digite sua senha atual" required />
+              </div>
+
+              <div class="field-group">
+                <label for="altAdmNovoUsuario">Novo Usuário do ADM</label>
+                <input id="altAdmNovoUsuario" type="text" placeholder="Ex: admin" required />
+              </div>
+
+              <div class="field-group">
+                <label for="altAdmNovaSenha">Nova Senha do ADM</label>
+                <div class="input-with-btn">
+                  <input id="altAdmNovaSenha" type="password" placeholder="Mínimo de 4 caracteres" required />
+                  <button type="button" class="btn-sm" onclick="alternarVisibilidadeSenha('altAdmNovaSenha', this)">Ver</button>
+                </div>
+              </div>
+
+              <div class="field-group">
+                <label for="altAdmConfirmarSenha">Confirmar Nova Senha</label>
+                <input id="altAdmConfirmarSenha" type="password" placeholder="Repita a nova senha" required />
+              </div>
+
+              <button type="submit" class="btn-primary">💾 Salvar Novo Acesso do ADM</button>
+            </form>
+
+            <!-- EXCLUIR CONTA DO ADM MANTENDO O BANCO DE DADOS -->
+            <form class="adm-subbox-danger" onsubmit="excluirContaAdmMantendoBanco(event)">
+              <div style="font-size:0.94rem; font-weight:800; color:#991b1b;">🗑️ Excluir Conta do ADM</div>
+              <div style="font-size:0.82rem; color:#7f1d1d; line-height:1.45;">
+                Ao excluir a conta do ADM, <b>apenas o login de administrador é removido</b>. Todo o banco de dados (produtos, estoque, vendas, funcionários, estabelecimento e movimentações) é <b>mantido intacto</b>.
+                <br><br>
+                Na próxima abertura do painel, o sistema exibirá novamente a opção de <b>Primeiro Acesso</b> para cadastrar um novo usuário e senha.
+              </div>
+
+              <div class="field-group">
+                <label for="excAdmSenhaAtual" style="color:#991b1b;">Confirme a Senha Atual do ADM para Excluir</label>
+                <input id="excAdmSenhaAtual" type="password" placeholder="Digite sua senha atual" required />
+              </div>
+
+              <button type="submit" class="btn-danger-solid">⚠️ Excluir Conta do ADM (Manter Banco)</button>
+            </form>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Backup e Manutenção dos Dados</h3>
+          <p style="color:var(--muted); font-size:0.9rem;">
+            Os dados são sincronizados com o Firebase Firestore (projeto <b>erp-mercado-70be6</b>) e espelhados no navegador.
+          </p>
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <button class="btn-info" onclick="sincronizarAgoraComNuvem()">🔄 Forçar Sincronização Firestore</button>
+            <button class="btn-info" onclick="exportarJSON()">Exportar Backup (JSON)</button>
+            <button class="btn-warn" onclick="exportarVendasCSV()">Exportar Vendas (CSV)</button>
+            <button class="btn-danger" onclick="limparVendas()">Limpar Histórico de Vendas</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Modal Editar Produto -->
+  <div id="modalEditar" class="modal-backdrop">
+    <div class="modal">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h3>Editar Produto</h3>
+        <button onclick="fecharModal('modalEditar')">✕</button>
+      </div>
+      <form onsubmit="salvarEdicaoProduto(event)" style="display:flex; flex-direction:column; gap:10px;">
+        <input id="editId" type="hidden" />
+        <label style="font-size:0.8rem; font-weight:700; color:#334155;">Código / Barras</label>
+        <input id="editCodigo" type="text" required />
+        <label style="font-size:0.8rem; font-weight:700; color:#334155;">Nome</label>
+        <input id="editNome" type="text" required />
+        <label style="font-size:0.8rem; font-weight:700; color:#334155;">Preço de Custo (R$)</label>
+        <input id="editCusto" type="number" step="0.01" min="0" required />
+        <label style="font-size:0.8rem; font-weight:700; color:#334155;">Preço de Venda (R$)</label>
+        <input id="editPreco" type="number" step="0.01" min="0.01" required />
+        <label style="font-size:0.8rem; font-weight:700; color:#334155;">Estoque Atual</label>
+        <input id="editEstoque" type="number" step="1" min="0" required />
+        <button type="submit" class="btn-primary">Salvar Alterações</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Editar Funcionário -->
+  <div id="modalEditarFunc" class="modal-backdrop">
+    <div class="modal">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h3>Editar Funcionário & Senha</h3>
+        <button onclick="fecharModal('modalEditarFunc')">✕</button>
+      </div>
+      <form onsubmit="salvarEdicaoFuncionario(event)" style="display:flex; flex-direction:column; gap:10px;">
+        <input id="editFuncId" type="hidden" />
+        <label style="font-size:0.8rem; font-weight:700; color:#334155;">Nome Completo</label>
+        <input id="editFuncNome" type="text" required />
+        <label style="font-size:0.8rem; font-weight:700; color:#334155;">CPF (Login)</label>
+        <input id="editFuncCpf" type="text" required oninput="mascararCpfInput(this)" />
+        <label style="font-size:0.8rem; font-weight:700; color:#334155;">Senha de Acesso (Definida pelo ADM)</label>
+        <div class="input-with-btn">
+          <input id="editFuncSenha" type="text" required />
+          <button type="button" class="btn-info btn-sm" onclick="gerarSenhaAleatoria('editFuncSenha')">Gerar</button>
+        </div>
+        <label style="font-size:0.8rem; font-weight:700; color:#334155;">Cargo / Função</label>
+        <input id="editFuncCargo" type="text" required />
+        <label style="font-size:0.8rem; font-weight:700; color:#334155;">Turno</label>
+        <select id="editFuncTurno">
+          <option value="Manhã">Manhã</option>
+          <option value="Tarde">Tarde</option>
+          <option value="Noite">Noite</option>
+          <option value="Integral">Integral</option>
+        </select>
+        <label style="font-size:0.8rem; font-weight:700; color:#334155;">Telefone / WhatsApp</label>
+        <input id="editFuncTelefone" type="text" oninput="mascararTelefoneInput(this)" />
+        <label style="font-size:0.8rem; font-weight:700; color:#334155;">Salário / Remuneração (R$)</label>
+        <input id="editFuncSalario" type="number" step="0.01" min="0" />
+        <button type="submit" class="btn-primary">Salvar Alterações</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Detalhes da Venda -->
+  <div id="modalDetalhesVenda" class="modal-backdrop">
+    <div class="modal">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h3>Detalhes da Venda</h3>
+        <button onclick="fecharModal('modalDetalhesVenda')">✕</button>
+      </div>
+      <div id="detalhesVendaConteudo" style="display:flex; flex-direction:column; gap:8px; font-size:0.92rem;"></div>
+    </div>
+  </div>
+
+  <!-- FIREBASE SDK (COMPAT PARA INTEGRAÇÃO DIRETA SEM BUNDLER) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyAbLrdJc4Fr64Gc0Eheci3g672jfSSs9NY",
+      authDomain: "erp-mercado-70be6.firebaseapp.com",
+      projectId: "erp-mercado-70be6",
+      storageBucket: "erp-mercado-70be6.firebasestorage.app",
+      messagingSenderId: "240786036509",
+      appId: "1:240786036509:web:795bf2c02ecba04d7973f4"
+    };
+
+    let dbFirestore = null;
+    let docEstadoRef = null;
+    let docAdmRef = null;
+    let aplicandoSnapshotRemoto = false;
+
+    try {
+      const appFirebase = firebase.apps.length ? firebase.app() : firebase.initializeApp(firebaseConfig);
+      dbFirestore = firebase.firestore();
+      docEstadoRef = dbFirestore.collection('erp_mercado_estado').doc('principal');
+      docAdmRef = dbFirestore.collection('erp_mercado_admin').doc('credenciais');
+    } catch (err) {
+      console.error('Erro ao inicializar Firebase:', err);
+    }
+
+    const DB_PRODUTOS = 'pdv_mercado_produtos_v1';
+    const DB_VENDAS = 'pdv_mercado_vendas_v1';
+    const DB_ESTAB = 'pdv_mercado_estabelecimento_v1';
+    const DB_PAGAMENTOS = 'pdv_mercado_pagamentos_v1';
+    const DB_FUNCIONARIOS = 'pdv_mercado_funcionarios_v1';
+    const DB_SESSAO_CAIXA = 'pdv_mercado_sessao_caixa_v1';
+    const DB_ABERTURAS_CAIXA = 'pdv_mercado_aberturas_caixa_v1';
+    const DB_MOV_CAIXA = 'pdv_mercado_mov_caixa_v1';
+    const DB_ADM_CREDENCIAL = 'pdv_mercado_admin_credenciais_v1';
+    const SESSION_ADM_KEY = 'pdv_mercado_adm_autenticado_v1';
+
+    const FORMAS_PADRAO = [
+      { id: 'Pix', nome: 'Pix', icone: '💠', ativo: true, detalhe: '', pixQrCodeBase64: '' },
+      { id: 'Cartão Crédito', nome: 'Cartão Crédito', icone: '💳', ativo: true, detalhe: '' },
+      { id: 'Cartão Débito', nome: 'Cartão Débito', icone: '🏧', ativo: true, detalhe: '' },
+      { id: 'Dinheiro', nome: 'Dinheiro', icone: '💵', ativo: true, detalhe: '' }
+    ];
+
+    const estabPadrao = {
+      nome: 'PDV Mercado',
+      razao: '',
+      tipoDoc: 'CNPJ',
+      documento: '',
+      telefone: '',
+      cep: '',
+      endereco: '',
+      mensagem: 'Obrigado pela preferência!',
+      logoBase64: ''
+    };
+
+    let produtos = JSON.parse(localStorage.getItem(DB_PRODUTOS)) || [];
+    let vendas = JSON.parse(localStorage.getItem(DB_VENDAS)) || [];
+    let estabelecimento = { ...estabPadrao, ...(JSON.parse(localStorage.getItem(DB_ESTAB)) || {}) };
+    let formasPagamento = mesclarFormasPagamento(JSON.parse(localStorage.getItem(DB_PAGAMENTOS)));
+    let funcionarios = JSON.parse(localStorage.getItem(DB_FUNCIONARIOS)) || [];
+    let sessaoCaixa = JSON.parse(localStorage.getItem(DB_SESSAO_CAIXA)) || null;
+    let aberturasCaixa = JSON.parse(localStorage.getItem(DB_ABERTURAS_CAIXA)) || [];
+    let movCaixa = JSON.parse(localStorage.getItem(DB_MOV_CAIXA)) || [];
+    let credencialAdm = JSON.parse(localStorage.getItem(DB_ADM_CREDENCIAL)) || null;
+    let senhasVisiveis = {};
+    let modoCadastro = 'bipador';
+
+    const fmt = (v) => Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+
+    function setStatusFirebase(texto, online = true) {
+      const pill = document.getElementById('firebaseStatusPill');
+      const tag = document.getElementById('admAuthStatusTag');
+      if (pill) pill.textContent = texto;
+      if (tag) tag.textContent = online ? 'Firestore Online' : 'Modo Local';
+    }
+
+    function mesclarFormasPagamento(salvas) {
+      const listaSalva = Array.isArray(salvas) ? salvas : [];
+      return FORMAS_PADRAO.map(padrao => {
+        const encontrada = listaSalva.find(item => item.id === padrao.id || item.nome === padrao.nome);
+        return encontrada ? { ...padrao, ...encontrada } : { ...padrao };
+      });
+    }
+
+    function normalizarFormaVenda(forma) {
+      if (forma === 'Crédito') return 'Cartão Crédito';
+      if (forma === 'Débito') return 'Cartão Débito';
+      return forma || 'Dinheiro';
+    }
+
+    async function salvarEstadoNoFirestore() {
+      if (!docEstadoRef || aplicandoSnapshotRemoto) return;
+      try {
+        await docEstadoRef.set({
+          produtos,
+          vendas,
+          estabelecimento,
+          formasPagamento,
+          funcionarios,
+          sessaoCaixa,
+          aberturasCaixa,
+          movCaixa,
+          atualizadoEm: new Date().toISOString()
+        }, { merge: true });
+        setStatusFirebase('🔥 Firestore Sincronizado', true);
+      } catch (err) {
+        console.error('Erro ao salvar no Firestore:', err);
+        setStatusFirebase('⚠️ Local (Erro Nuvem)', false);
+      }
+    }
+
+    async function salvarCredencialAdmNoFirestore(cred) {
+      if (!docAdmRef) return;
+      try {
+        if (cred && cred.usuario && cred.senha) {
+          await docAdmRef.set({
+            usuario: cred.usuario,
+            senha: cred.senha,
+            criadoEm: cred.criadoEm || new Date().toISOString(),
+            atualizadoEm: new Date().toISOString()
+          });
+        } else {
+          await docAdmRef.delete();
+        }
+      } catch (err) {
+        console.error('Erro ao sincronizar credencial ADM no Firestore:', err);
+      }
+    }
+
+    function persistir() {
+      localStorage.setItem(DB_PRODUTOS, JSON.stringify(produtos));
+      localStorage.setItem(DB_VENDAS, JSON.stringify(vendas));
+      localStorage.setItem(DB_ESTAB, JSON.stringify(estabelecimento));
+      localStorage.setItem(DB_PAGAMENTOS, JSON.stringify(formasPagamento));
+      localStorage.setItem(DB_FUNCIONARIOS, JSON.stringify(funcionarios));
+      localStorage.setItem(DB_MOV_CAIXA, JSON.stringify(movCaixa));
+      if (credencialAdm) {
+        localStorage.setItem(DB_ADM_CREDENCIAL, JSON.stringify(credencialAdm));
+      }
+      salvarEstadoNoFirestore();
+    }
+
+    function carregarEstado() {
+      produtos = JSON.parse(localStorage.getItem(DB_PRODUTOS)) || [];
+      vendas = JSON.parse(localStorage.getItem(DB_VENDAS)) || [];
+      estabelecimento = { ...estabPadrao, ...(JSON.parse(localStorage.getItem(DB_ESTAB)) || {}) };
+      formasPagamento = mesclarFormasPagamento(JSON.parse(localStorage.getItem(DB_PAGAMENTOS)));
+      funcionarios = JSON.parse(localStorage.getItem(DB_FUNCIONARIOS)) || [];
+      sessaoCaixa = JSON.parse(localStorage.getItem(DB_SESSAO_CAIXA)) || null;
+      aberturasCaixa = JSON.parse(localStorage.getItem(DB_ABERTURAS_CAIXA)) || [];
+      movCaixa = JSON.parse(localStorage.getItem(DB_MOV_CAIXA)) || [];
+      credencialAdm = JSON.parse(localStorage.getItem(DB_ADM_CREDENCIAL)) || null;
+    }
+
+    function aplicarDadosRemotosEstado(data) {
+      if (!data) return;
+      aplicandoSnapshotRemoto = true;
+      try {
+        if (Array.isArray(data.produtos)) {
+          produtos = data.produtos;
+          localStorage.setItem(DB_PRODUTOS, JSON.stringify(produtos));
+        }
+        if (Array.isArray(data.vendas)) {
+          vendas = data.vendas;
+          localStorage.setItem(DB_VENDAS, JSON.stringify(vendas));
+        }
+        if (data.estabelecimento && typeof data.estabelecimento === 'object') {
+          estabelecimento = { ...estabPadrao, ...data.estabelecimento };
+          localStorage.setItem(DB_ESTAB, JSON.stringify(estabelecimento));
+        }
+        if (Array.isArray(data.formasPagamento)) {
+          formasPagamento = mesclarFormasPagamento(data.formasPagamento);
+          localStorage.setItem(DB_PAGAMENTOS, JSON.stringify(formasPagamento));
+        }
+        if (Array.isArray(data.funcionarios)) {
+          funcionarios = data.funcionarios;
+          localStorage.setItem(DB_FUNCIONARIOS, JSON.stringify(funcionarios));
+        }
+        if ('sessaoCaixa' in data) {
+          sessaoCaixa = data.sessaoCaixa || null;
+          if (sessaoCaixa) {
+            localStorage.setItem(DB_SESSAO_CAIXA, JSON.stringify(sessaoCaixa));
+          } else {
+            localStorage.removeItem(DB_SESSAO_CAIXA);
+          }
+        }
+        if (Array.isArray(data.aberturasCaixa)) {
+          aberturasCaixa = data.aberturasCaixa;
+          localStorage.setItem(DB_ABERTURAS_CAIXA, JSON.stringify(aberturasCaixa));
+        }
+        if (Array.isArray(data.movCaixa)) {
+          movCaixa = data.movCaixa;
+          localStorage.setItem(DB_MOV_CAIXA, JSON.stringify(movCaixa));
+        }
+        setStatusFirebase('🔥 Firestore Sincronizado', true);
+        atualizarBrandingAuth();
+        if (document.getElementById('admPainelApp').style.display === 'flex') {
+          renderAll();
+        }
+      } finally {
+        aplicandoSnapshotRemoto = false;
+      }
+    }
+
+    function iniciarEscutaFirestore() {
+      if (!docEstadoRef || !docAdmRef) {
+        setStatusFirebase('⚡ Modo Local', false);
+        return;
+      }
+
+      docEstadoRef.onSnapshot(
+        (snap) => {
+          if (snap.exists) {
+            aplicarDadosRemotosEstado(snap.data());
+          } else {
+            salvarEstadoNoFirestore();
+          }
+        },
+        (err) => {
+          console.error('Erro no listener do estado:', err);
+          setStatusFirebase('⚠️ Offline / Local', false);
+        }
+      );
+
+      docAdmRef.onSnapshot(
+        (snap) => {
+          if (snap.exists && snap.data()?.usuario && snap.data()?.senha) {
+            credencialAdm = {
+              usuario: snap.data().usuario,
+              senha: snap.data().senha,
+              criadoEm: snap.data().criadoEm || new Date().toISOString()
+            };
+            localStorage.setItem(DB_ADM_CREDENCIAL, JSON.stringify(credencialAdm));
+          } else if (!snap.exists && credencialAdm) {
+            localStorage.removeItem(DB_ADM_CREDENCIAL);
+            sessionStorage.removeItem(SESSION_ADM_KEY);
+            credencialAdm = null;
+          }
+          sincronizarAcessoAdm();
+        },
+        (err) => {
+          console.error('Erro no listener da credencial ADM:', err);
+        }
+      );
+    }
+
+    async function sincronizarAgoraComNuvem() {
+      carregarEstado();
+      await salvarEstadoNoFirestore();
+      if (credencialAdm) {
+        await salvarCredencialAdmNoFirestore(credencialAdm);
+      }
+      renderAll();
+      alert('Sincronização com o Firebase Firestore concluída!');
+    }
+
+    function mostrarErroAdmAuth(msg) {
+      const box = document.getElementById('admAuthErro');
+      if (!box) return;
+      box.textContent = msg;
+      box.style.display = 'block';
+    }
+
+    function limparErroAdmAuth() {
+      const box = document.getElementById('admAuthErro');
+      if (!box) return;
+      box.textContent = '';
+      box.style.display = 'none';
+    }
+
+    function atualizarBrandingAuth() {
+      const nomeEstab = (estabelecimento.nome || 'PDV Mercado').trim();
+      const elNome = document.getElementById('authEstabNome');
+      const authLogo = document.getElementById('authLogo');
+      const authIcon = document.getElementById('authBadgeIcon');
+
+      if (elNome) elNome.textContent = `Painel ADM — ${nomeEstab}`;
+
+      if (estabelecimento.logoBase64) {
+        authLogo.src = estabelecimento.logoBase64;
+        authLogo.style.display = 'block';
+        if (authIcon) authIcon.style.display = 'none';
+      } else {
+        authLogo.src = '';
+        authLogo.style.display = 'none';
+        if (authIcon) authIcon.style.display = 'flex';
+      }
+    }
+
+    function sincronizarAcessoAdm() {
+      carregarEstado();
+      atualizarBrandingAuth();
+      limparErroAdmAuth();
+
+      const authScreen = document.getElementById('admAuthScreen');
+      const painelApp = document.getElementById('admPainelApp');
+      const formPrimeiro = document.getElementById('formPrimeiroAcessoAdm');
+      const formLogin = document.getElementById('formLoginAdm');
+      const pill = document.getElementById('admModoPill');
+      const subtitulo = document.getElementById('authSubtitulo');
+      const statusTag = document.getElementById('admAuthStatusTag');
+
+      const temConta = !!(credencialAdm && credencialAdm.usuario && credencialAdm.senha);
+      const autenticado = temConta && sessionStorage.getItem(SESSION_ADM_KEY) === '1';
+
+      if (autenticado) {
+        authScreen.style.display = 'none';
+        painelApp.style.display = 'flex';
+        const pillLogado = document.getElementById('admUsuarioLogadoPill');
+        if (pillLogado) pillLogado.textContent = `ADM: ${credencialAdm.usuario}`;
+        preencherCamposGestaoAdm();
+        renderAll();
+        return;
+      }
+
+      sessionStorage.removeItem(SESSION_ADM_KEY);
+      painelApp.style.display = 'none';
+      authScreen.style.display = 'flex';
+
+      if (!temConta) {
+        pill.textContent = 'Primeiro Acesso';
+        subtitulo.textContent = 'Crie o usuário e a senha do administrador para iniciar';
+        if (statusTag) statusTag.textContent = 'Configuração Inicial';
+        formPrimeiro.style.display = 'flex';
+        formLogin.style.display = 'none';
+        setTimeout(() => document.getElementById('primeiroAdmUsuario')?.focus(), 50);
+      } else {
+        pill.textContent = 'Login Administrativo';
+        subtitulo.textContent = 'Entre com seu usuário e senha para gerenciar o sistema';
+        if (statusTag) statusTag.textContent = 'Painel Protegido';
+        formPrimeiro.style.display = 'none';
+        formLogin.style.display = 'flex';
+        setTimeout(() => document.getElementById('loginAdmUsuario')?.focus(), 50);
+      }
+    }
+
+    async function cadastrarPrimeiroAcessoAdm(e) {
+      e.preventDefault();
+      carregarEstado();
+      limparErroAdmAuth();
+
+      if (credencialAdm && credencialAdm.usuario && credencialAdm.senha) {
+        sincronizarAcessoAdm();
+        return;
+      }
+
+      const usuario = document.getElementById('primeiroAdmUsuario').value.trim();
+      const senha = document.getElementById('primeiroAdmSenha').value;
+      const confirmar = document.getElementById('primeiroAdmConfirmar').value;
+
+      if (usuario.length < 2) {
+        mostrarErroAdmAuth('Informe um usuário de ADM com pelo menos 2 caracteres.');
+        return;
+      }
+      if (senha.length < 4) {
+        mostrarErroAdmAuth('Crie uma senha com pelo menos 4 caracteres.');
+        return;
+      }
+      if (senha !== confirmar) {
+        mostrarErroAdmAuth('A confirmação de senha não confere.');
+        return;
+      }
+
+      credencialAdm = {
+        usuario,
+        senha,
+        criadoEm: new Date().toISOString()
+      };
+      localStorage.setItem(DB_ADM_CREDENCIAL, JSON.stringify(credencialAdm));
+      sessionStorage.setItem(SESSION_ADM_KEY, '1');
+      await salvarCredencialAdmNoFirestore(credencialAdm);
+
+      document.getElementById('formPrimeiroAcessoAdm').reset();
+      sincronizarAcessoAdm();
+      preencherFormularioEstab();
+      atualizarPreviewMargem();
+    }
+
+    function efetuarLoginAdm(e) {
+      e.preventDefault();
+      carregarEstado();
+      limparErroAdmAuth();
+
+      if (!credencialAdm || !credencialAdm.usuario || !credencialAdm.senha) {
+        sincronizarAcessoAdm();
+        return;
+      }
+
+      const usuarioDigitado = document.getElementById('loginAdmUsuario').value.trim();
+      const senhaDigitada = document.getElementById('loginAdmSenha').value;
+
+      const usuarioOk = usuarioDigitado.toLowerCase() === String(credencialAdm.usuario).trim().toLowerCase();
+      const senhaOk = senhaDigitada === String(credencialAdm.senha);
+
+      if (!usuarioOk || !senhaOk) {
+        mostrarErroAdmAuth('Usuário ou senha do ADM incorretos.');
+        return;
+      }
+
+      sessionStorage.setItem(SESSION_ADM_KEY, '1');
+      document.getElementById('formLoginAdm').reset();
+      sincronizarAcessoAdm();
+      preencherFormularioEstab();
+      atualizarPreviewMargem();
+    }
+
+    function bloquearPainelAdm() {
+      sessionStorage.removeItem(SESSION_ADM_KEY);
+      sincronizarAcessoAdm();
+    }
+
+    function preencherCamposGestaoAdm() {
+      const infoEl = document.getElementById('infoUsuarioAdmAtual');
+      const novoUserInput = document.getElementById('altAdmNovoUsuario');
+      if (credencialAdm) {
+        if (infoEl) infoEl.textContent = `Usuário atual: ${credencialAdm.usuario}`;
+        if (novoUserInput && !novoUserInput.value) {
+          novoUserInput.value = credencialAdm.usuario;
+        }
+      }
+    }
+
+    async function alterarCredenciaisAdm(e) {
+      e.preventDefault();
+      carregarEstado();
+
+      if (!credencialAdm) {
+        alert('Nenhuma conta ADM encontrada.');
+        sincronizarAcessoAdm();
+        return;
+      }
+
+      const senhaAtual = document.getElementById('altAdmSenhaAtual').value;
+      const novoUsuario = document.getElementById('altAdmNovoUsuario').value.trim();
+      const novaSenha = document.getElementById('altAdmNovaSenha').value;
+      const confirmarSenha = document.getElementById('altAdmConfirmarSenha').value;
+
+      if (senhaAtual !== String(credencialAdm.senha)) {
+        alert('Senha atual incorreta. Não foi possível alterar o acesso.');
+        return;
+      }
+      if (novoUsuario.length < 2) {
+        alert('Informe um novo usuário com pelo menos 2 caracteres.');
+        return;
+      }
+      if (novaSenha.length < 4) {
+        alert('A nova senha deve ter pelo menos 4 caracteres.');
+        return;
+      }
+      if (novaSenha !== confirmarSenha) {
+        alert('A confirmação da nova senha não confere.');
+        return;
+      }
+
+      credencialAdm = {
+        ...credencialAdm,
+        usuario: novoUsuario,
+        senha: novaSenha,
+        atualizadoEm: new Date().toISOString()
+      };
+      localStorage.setItem(DB_ADM_CREDENCIAL, JSON.stringify(credencialAdm));
+      await salvarCredencialAdmNoFirestore(credencialAdm);
+
+      document.getElementById('altAdmSenhaAtual').value = '';
+      document.getElementById('altAdmNovaSenha').value = '';
+      document.getElementById('altAdmConfirmarSenha').value = '';
+      preencherCamposGestaoAdm();
+      const pillLogado = document.getElementById('admUsuarioLogadoPill');
+      if (pillLogado) pillLogado.textContent = `ADM: ${credencialAdm.usuario}`;
+      alert('Usuário e senha do ADM alterados com sucesso!');
+    }
+
+    async function excluirContaAdmMantendoBanco(e) {
+      e.preventDefault();
+      carregarEstado();
+
+      if (!credencialAdm) {
+        sincronizarAcessoAdm();
+        return;
+      }
+
+      const senhaAtual = document.getElementById('excAdmSenhaAtual').value;
+      if (senhaAtual !== String(credencialAdm.senha)) {
+        alert('Senha atual incorreta. A conta do ADM não foi excluída.');
+        return;
+      }
+
+      const ok = confirm(
+        'Tem certeza que deseja excluir a conta do ADM?\n\n' +
+        '• Apenas o acesso do ADM será excluído.\n' +
+        '• Todos os produtos, vendas, funcionários e dados do sistema serão MANTIDOS.\n' +
+        '• Na próxima abertura, você poderá cadastrar o Primeiro Acesso novamente.'
+      );
+      if (!ok) return;
+
+      localStorage.removeItem(DB_ADM_CREDENCIAL);
+      sessionStorage.removeItem(SESSION_ADM_KEY);
+      credencialAdm = null;
+      await salvarCredencialAdmNoFirestore(null);
+      document.getElementById('excAdmSenhaAtual').value = '';
+      sincronizarAcessoAdm();
+    }
+
+    function formatarCpf(valor) {
+      const d = String(valor || '').replace(/\D/g, '').slice(0, 11);
+      return d
+        .replace(/^(\d{3})(\d)/, '$1.$2')
+        .replace(/^(\d{3})\.(\d{3})(\d)/, '$1.$2.$3')
+        .replace(/\.(\d{3})(\d)/, '.$1-$2');
+    }
+
+    function somenteDigitos(valor) {
+      return String(valor || '').replace(/\D/g, '');
+    }
+
+    function mascararCpfInput(input) {
+      input.value = formatarCpf(input.value);
+    }
+
+    function formatarTelefone(valor) {
+      const d = String(valor || '').replace(/\D/g, '').slice(0, 11);
+      if (d.length <= 10) {
+        return d
+          .replace(/^(\d{2})(\d)/, '($1) $2')
+          .replace(/(\d{4})(\d)/, '$1-$2');
+      }
+      return d
+        .replace(/^(\d{2})(\d)/, '($1) $2')
+        .replace(/(\d{5})(\d)/, '$1-$2');
+    }
+
+    function mascararTelefoneInput(input) {
+      input.value = formatarTelefone(input.value);
+    }
+
+    function alternarVisibilidadeSenha(inputId, btn) {
+      const input = document.getElementById(inputId);
+      if (!input) return;
+      const isPass = input.type === 'password';
+      input.type = isPass ? 'text' : 'password';
+      if (btn) btn.textContent = isPass ? 'Ocultar' : 'Ver';
+    }
+
+    function gerarSenhaAleatoria(inputId) {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789@#';
+      let senha = '';
+      for (let i = 0; i < 6; i++) {
+        senha += chars.charAt(Math.floor(Math.random() * chars.length));
+      }
+      const input = document.getElementById(inputId);
+      if (input) {
+        input.type = 'text';
+        input.value = senha;
+        input.focus();
+      }
+    }
+
+    function formatarCpfCnpj(valor, tipo) {
+      const nums = String(valor || '').replace(/\D/g, '');
+      if (tipo === 'CPF') {
+        return formatarCpf(nums);
+      }
+      const d = nums.slice(0, 14);
+      return d
+        .replace(/^(\d{2})(\d)/, '$1.$2')
+        .replace(/^(\d{2})\.(\d{3})(\d)/, '$1.$2.$3')
+        .replace(/\.(\d{3})(\d)/, '.$1/$2')
+        .replace(/(\d{4})(\d)/, '$1-$2');
+    }
+
+    function mascararDocumento() {
+      const tipo = document.getElementById('estabTipoDoc').value;
+      const label = document.getElementById('labelEstabDoc');
+      const input = document.getElementById('estabDoc');
+      label.textContent = tipo;
+      input.placeholder = tipo === 'CPF' ? '000.000.000-00' : '00.000.000/0001-00';
+      input.value = formatarCpfCnpj(input.value, tipo);
+      atualizarPreviewEstab();
+    }
+
+    function handleUploadLogo(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      if (!file.type.startsWith('image/')) {
+        alert('Selecione um arquivo de imagem válido.');
+        return;
+      }
+      if (file.size > 1.5 * 1024 * 1024) {
+        alert('A imagem é muito grande. Escolha um arquivo de até 1,5 MB.');
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        estabelecimento.logoBase64 = String(reader.result || '');
+        renderLogoUI();
+        atualizarBrandingAuth();
+        atualizarPreviewEstab();
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function removerLogo() {
+      estabelecimento.logoBase64 = '';
+      document.getElementById('inputLogoArquivo').value = '';
+      renderLogoUI();
+      atualizarBrandingAuth();
+      atualizarPreviewEstab();
+    }
+
+    function renderLogoUI() {
+      const imgPreview = document.getElementById('previewLogoImg');
+      const placeholder = document.getElementById('semLogoPlaceholder');
+      const headerLogo = document.getElementById('headerLogo');
+
+      if (estabelecimento.logoBase64) {
+        imgPreview.src = estabelecimento.logoBase64;
+        imgPreview.style.display = 'block';
+        placeholder.style.display = 'none';
+        headerLogo.src = estabelecimento.logoBase64;
+        headerLogo.style.display = 'inline-block';
+      } else {
+        imgPreview.src = '';
+        imgPreview.style.display = 'none';
+        placeholder.style.display = 'block';
+        headerLogo.src = '';
+        headerLogo.style.display = 'none';
+      }
+
+      const nomeTopo = (estabelecimento.nome || 'PDV Mercado').trim();
+      document.getElementById('headerTitulo').textContent = `⚙️ Painel ADM — ${nomeTopo}`;
+    }
+
+    function preencherFormularioEstab() {
+      document.getElementById('estabNome').value = estabelecimento.nome || '';
+      document.getElementById('estabRazao').value = estabelecimento.razao || '';
+      document.getElementById('estabTipoDoc').value = estabelecimento.tipoDoc || 'CNPJ';
+      document.getElementById('estabDoc').value = formatarCpfCnpj(estabelecimento.documento || '', estabelecimento.tipoDoc || 'CNPJ');
+      document.getElementById('estabTelefone').value = estabelecimento.telefone || '';
+      document.getElementById('estabCep').value = estabelecimento.cep || '';
+      document.getElementById('estabEndereco').value = estabelecimento.endereco || '';
+      document.getElementById('estabMensagem').value = estabelecimento.mensagem || '';
+      mascararDocumento();
+      renderLogoUI();
+      atualizarBrandingAuth();
+      atualizarPreviewEstab();
+    }
+
+    function atualizarPreviewEstab() {
+      const nome = document.getElementById('estabNome').value.trim() || 'Nome do Estabelecimento';
+      const razao = document.getElementById('estabRazao').value.trim();
+      const tipoDoc = document.getElementById('estabTipoDoc').value;
+      const doc = document.getElementById('estabDoc').value.trim() || 'Não informado';
+      const tel = document.getElementById('estabTelefone').value.trim() || 'Não informado';
+      const cep = document.getElementById('estabCep').value.trim();
+      const end = document.getElementById('estabEndereco').value.trim() || 'Endereço não informado';
+      const msg = document.getElementById('estabMensagem').value.trim();
+
+      document.getElementById('previewEstabBox').innerHTML = `
+        <div style="font-size:0.74rem; color:var(--muted); font-weight:800; text-transform:uppercase;">Prévia do Estabelecimento</div>
+        <div style="font-size:1.1rem; font-weight:800; color:var(--orange-2);">${nome}</div>
+        ${razao ? `<div style="font-size:0.86rem; color:var(--muted);">Razão / Resp.: ${razao}</div>` : ''}
+        <div style="font-size:0.88rem;"><b>${tipoDoc}:</b> ${doc}</div>
+        <div style="font-size:0.88rem;"><b>Contato:</b> ${tel}</div>
+        <div style="font-size:0.88rem;"><b>Endereço:</b> ${end}${cep ? ` • CEP: ${cep}` : ''}</div>
+        ${msg ? `<div style="font-size:0.84rem; color:#0369a1; border-top:1px solid var(--border); padding-top:8px;">"${msg}"</div>` : ''}
+      `;
+    }
+
+    function salvarEstabelecimento(e) {
+      e.preventDefault();
+      estabelecimento = {
+        nome: document.getElementById('estabNome').value.trim(),
+        razao: document.getElementById('estabRazao').value.trim(),
+        tipoDoc: document.getElementById('estabTipoDoc').value,
+        documento: document.getElementById('estabDoc').value.trim(),
+        telefone: document.getElementById('estabTelefone').value.trim(),
+        cep: document.getElementById('estabCep').value.trim(),
+        endereco: document.getElementById('estabEndereco').value.trim(),
+        mensagem: document.getElementById('estabMensagem').value.trim(),
+        logoBase64: estabelecimento.logoBase64 || ''
+      };
+      persistir();
+      renderLogoUI();
+      atualizarBrandingAuth();
+      atualizarPreviewEstab();
+      alert('Dados do estabelecimento salvos com sucesso!');
+    }
+
+    function limparDadosEstabelecimento() {
+      if (!confirm('Deseja resetar os dados do estabelecimento e remover a logo?')) return;
+      estabelecimento = { ...estabPadrao };
+      persistir();
+      preencherFormularioEstab();
+    }
+
+    function abrirSeletorPixQrCode() {
+      const input = document.getElementById('inputPixQrCodeArquivo');
+      if (!input) return;
+      input.value = '';
+      input.click();
+    }
+
+    function handleUploadPixQrCode(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      if (!file.type.startsWith('image/')) {
+        alert('Selecione um arquivo de imagem válido para o QR Code do Pix.');
+        return;
+      }
+      if (file.size > 1.5 * 1024 * 1024) {
+        alert('A imagem do QR Code é muito grande. Escolha um arquivo de até 1,5 MB.');
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        let pixItem = formasPagamento.find(item => item.id === 'Pix' || item.nome === 'Pix');
+        if (!pixItem) {
+          pixItem = { id: 'Pix', nome: 'Pix', icone: '💠', ativo: true, detalhe: '', pixQrCodeBase64: '' };
+          formasPagamento.unshift(pixItem);
+        }
+        pixItem.pixQrCodeBase64 = String(reader.result || '');
+        persistir();
+        renderConfigPagamentos();
+        alert('QR Code do Pix salvo! Ele aparecerá na tela do PDV quando Pix for selecionado.');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function removerPixQrCode() {
+      const pixItem = formasPagamento.find(item => item.id === 'Pix' || item.nome === 'Pix');
+      if (!pixItem) return;
+      pixItem.pixQrCodeBase64 = '';
+      persistir();
+      renderConfigPagamentos();
+    }
+
+    function renderConfigPagamentos() {
+      const tbody = document.getElementById('configPagamentosBody');
+      tbody.innerHTML = formasPagamento.map(fp => {
+        const isPix = fp.id === 'Pix' || fp.nome === 'Pix';
+        const placeholderDetalhe = isPix
+          ? 'Ex: Chave Pix (CPF/CNPJ/Celular/E-mail)'
+          : fp.id.includes('Cartão')
+            ? 'Ex: Maquininha / Bandeiras / Taxa'
+            : 'Ex: Controle de troco e gaveta';
+
+        const qrCodeBlock = isPix ? `
+          <div class="pix-qr-box">
+            <div class="pix-qr-left">
+              ${fp.pixQrCodeBase64
+                ? `<img src="${fp.pixQrCodeBase64}" class="pix-qr-preview" alt="QR Code Pix" />`
+                : `<div class="pix-qr-placeholder">Sem QR Code</div>`
+              }
+              <div style="display:flex; flex-direction:column; gap:3px;">
+                <b style="font-size:0.84rem; color:#1e293b;">Imagem do QR Code Pix no PDV</b>
+                <span style="font-size:0.76rem; color:var(--muted);">
+                  ${fp.pixQrCodeBase64 ? 'QR Code ativo — exibido ao selecionar Pix no PDV.' : 'Envie uma imagem PNG, JPG ou WEBP (até 1,5 MB).'}
+                </span>
+              </div>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button type="button" class="btn-info btn-sm" onclick="abrirSeletorPixQrCode()">
+                📤 ${fp.pixQrCodeBase64 ? 'Trocar QR Code' : 'Enviar QR Code'}
+              </button>
+              ${fp.pixQrCodeBase64
+                ? `<button type="button" class="btn-danger btn-sm" onclick="removerPixQrCode()">Remover</button>`
+                : ''
+              }
+            </div>
+          </div>
+        ` : '';
+
+        return `
+          <tr>
+            <td><b>${fp.icone} ${fp.nome}</b></td>
+            <td>
+              <span class="${fp.ativo ? 'tag-ok' : 'tag-zero'}">${fp.ativo ? 'Ativo' : 'Inativo'}</span>
+            </td>
+            <td>
+              <input
+                type="text"
+                value="${String(fp.detalhe || '').replace(/"/g, '&quot;')}"
+                placeholder="${placeholderDetalhe}"
+                onchange="atualizarDetalhePagamento('${fp.id}', this.value)"
+              />
+              ${qrCodeBlock}
+            </td>
+            <td class="actions-cell">
+              <button
+                class="${fp.ativo ? 'btn-warn' : 'btn-primary'} btn-sm"
+                onclick="alternarStatusPagamento('${fp.id}')"
+              >
+                ${fp.ativo ? 'Desativar' : 'Ativar'}
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function alternarStatusPagamento(id) {
+      const fp = formasPagamento.find(item => item.id === id);
+      if (!fp) return;
+      const ativos = formasPagamento.filter(item => item.ativo);
+      if (fp.ativo && ativos.length <= 1) {
+        alert('Mantenha pelo menos uma forma de pagamento ativa.');
+        return;
+      }
+      fp.ativo = !fp.ativo;
+      persistir();
+      renderConfigPagamentos();
+    }
+
+    function atualizarDetalhePagamento(id, valor) {
+      const fp = formasPagamento.find(item => item.id === id);
+      if (!fp) return;
+      fp.detalhe = String(valor || '').trim();
+      persistir();
+    }
+
+    function criarFuncionario(e) {
+      e.preventDefault();
+      const nome = document.getElementById('funcNome').value.trim();
+      const cpf = formatarCpf(document.getElementById('funcCpf').value);
+      const cpfLimpo = somenteDigitos(cpf);
+      const senha = document.getElementById('funcSenha').value;
+      const cargo = document.getElementById('funcCargo').value.trim();
+      const turno = document.getElementById('funcTurno').value;
+      const telefone = formatarTelefone(document.getElementById('funcTelefone').value);
+      const salario = parseFloat(document.getElementById('funcSalario').value) || 0;
+
+      if (cpfLimpo.length !== 11) {
+        alert('Digite um CPF válido com 11 dígitos para o login do funcionário.');
+        return;
+      }
+
+      if (!senha || senha.trim().length < 3) {
+        alert('Defina uma senha para o funcionário (mínimo de 3 caracteres).');
+        return;
+      }
+
+      const duplicado = funcionarios.find(f => somenteDigitos(f.cpf) === cpfLimpo);
+      if (duplicado) {
+        alert(`Já existe um funcionário cadastrado com o CPF ${cpf} (${duplicado.nome}).`);
+        return;
+      }
+
+      funcionarios.push({
+        id: Date.now(),
+        nome,
+        cpf,
+        senha: senha.trim(),
+        cargo,
+        turno,
+        telefone,
+        salario,
+        ativo: true
+      });
+
+      persistir();
+      e.target.reset();
+      document.getElementById('funcSenha').type = 'password';
+      renderFuncionarios();
+    }
+
+    function toggleLinhaSenha(id) {
+      senhasVisiveis[id] = !senhasVisiveis[id];
+      renderFuncionarios();
+    }
+
+    function badgeTipoMov(tipo) {
+      if (tipo === 'SANGRIA') return '<span class="tag-zero">Sangria</span>';
+      if (tipo === 'ENTRADA') return '<span class="tag-ok">Entrada de Dinheiro</span>';
+      if (tipo === 'VENDA') return '<span class="tag-info">Venda</span>';
+      if (tipo === 'FECHAMENTO_CAIXA') return '<span class="tag-low">Fechamento de Caixa</span>';
+      return '<span class="tag-ok">Abertura de Caixa</span>';
+    }
+
+    function renderStatusCaixaBanner() {
+      const banner = document.getElementById('statusCaixaBanner');
+      if (!banner) return;
+      if (sessaoCaixa && sessaoCaixa.aberto) {
+        banner.innerHTML = `
+          <div>
+            <span class="tag-ok">CAIXA ABERTO</span>
+            <strong style="margin-left:8px;">${sessaoCaixa.nome}</strong>
+            <span> • CPF: ${sessaoCaixa.cpf} • Valor Inicial: <b>${fmt(sessaoCaixa.valorInicial)}</b></span>
+          </div>
+          <div style="color:#166534; font-size:0.82rem; font-weight:600;">
+            Abertura: ${sessaoCaixa.dataAbertura || ''} às ${sessaoCaixa.horaAbertura || ''}
+          </div>
+        `;
+      } else {
+        banner.innerHTML = `
+          <div>
+            <span class="tag-low">CAIXA FECHADO / AGUARDANDO LOGIN</span>
+            <span style="margin-left:8px; color:#334155;">O funcionário fará login com CPF, senha e valor inicial antes de abrir o PDV.</span>
+          </div>
+        `;
+      }
+    }
+
+    function renderMovCaixa() {
+      const tbody = document.getElementById('movCaixaBody');
+      if (!tbody) return;
+      if (!movCaixa.length) {
+        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; color:var(--muted);">Nenhuma movimentação registrada ainda.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = movCaixa.map(m => {
+        const corValor = m.tipo === 'SANGRIA' ? '#b91c1c' : '#15803d';
+        const sinal = m.tipo === 'SANGRIA' ? '-' : '';
+        return `
+          <tr>
+            <td>${m.data || ''} ${m.hora || ''}</td>
+            <td><b>${m.operador || '-'}</b></td>
+            <td>${m.operadorCpf || '-'}</td>
+            <td>${badgeTipoMov(m.tipo)}</td>
+            <td style="color:${corValor}; font-weight:800;">${sinal}${fmt(m.valor)}</td>
+            <td>${m.motivo || '-'}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderAuditoriaGeral() {
+      const tbody = document.getElementById('auditoriaGeralBody');
+      if (!tbody) return;
+      const filtro = document.getElementById('filtroAuditoriaDash')?.value || 'TODAS';
+      const lista = filtro === 'TODAS' ? movCaixa : movCaixa.filter(m => m.tipo === filtro);
+
+      if (!lista.length) {
+        tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; color:var(--muted);">Nenhuma ação do operador registrada ainda.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = lista.slice(0, 50).map(m => {
+        const corValor = m.tipo === 'SANGRIA' ? '#b91c1c' : '#15803d';
+        const sinal = m.tipo === 'SANGRIA' ? '-' : '';
+        return `
+          <tr>
+            <td>${m.data || ''} ${m.hora || ''}</td>
+            <td><b>${m.operador || '-'}</b><br><span style="font-size:0.76rem; color:var(--muted);">${m.operadorCpf || ''}</span></td>
+            <td>${badgeTipoMov(m.tipo)}</td>
+            <td style="color:${corValor}; font-weight:800;">${sinal}${fmt(m.valor)}</td>
+            <td>${m.motivo || '-'}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderFuncionarios() {
+      renderStatusCaixaBanner();
+      renderMovCaixa();
+      const termo = (document.getElementById('filtroFuncionario')?.value || '').trim().toLowerCase();
+      const ativos = funcionarios.filter(f => f.ativo !== false).length;
+      const totalSalarios = funcionarios
+        .filter(f => f.ativo !== false)
+        .reduce((acc, f) => acc + Number(f.salario || 0), 0);
+
+      const resumoEl = document.getElementById('resumoFuncionarios');
+      if (resumoEl) {
+        resumoEl.textContent = `${funcionarios.length} cadastrado(s) • ${ativos} ativo(s) • Folha ativa: ${fmt(totalSalarios)}`;
+      }
+
+      const lista = funcionarios.filter(f =>
+        String(f.nome || '').toLowerCase().includes(termo) ||
+        String(f.cpf || '').toLowerCase().includes(termo) ||
+        String(f.cargo || '').toLowerCase().includes(termo)
+      );
+
+      const tbody = document.getElementById('funcionariosBody');
+      if (!lista.length) {
+        tbody.innerHTML = '<tr><td colspan="9" style="text-align:center; color:var(--muted);">Nenhum funcionário cadastrado ainda.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = lista.map(f => {
+        const isAtivo = f.ativo !== false;
+        const visivel = !!senhasVisiveis[f.id];
+        const senhaTexto = visivel ? (f.senha || '-') : '••••••';
+
+        return `
+          <tr>
+            <td><b>${f.nome}</b></td>
+            <td><b>${f.cpf || '-'}</b></td>
+            <td>
+              <span style="font-family:monospace; font-weight:700;">${senhaTexto}</span>
+              <button type="button" class="btn-sm" style="margin-left:6px;" onclick="toggleLinhaSenha(${f.id})">
+                ${visivel ? 'Ocultar' : 'Ver'}
+              </button>
+            </td>
+            <td>${f.cargo || '-'}</td>
+            <td>${f.turno || '-'}</td>
+            <td>${f.telefone || '-'}</td>
+            <td>${Number(f.salario || 0) > 0 ? fmt(f.salario) : '-'}</td>
+            <td>
+              <span class="${isAtivo ? 'tag-ok' : 'tag-zero'}">${isAtivo ? 'Ativo' : 'Inativo'}</span>
+            </td>
+            <td class="actions-cell">
+              <button class="btn-sm" onclick="abrirEditarFuncionario(${f.id})">Editar</button>
+              <button class="${isAtivo ? 'btn-warn' : 'btn-primary'} btn-sm" onclick="alternarStatusFuncionario(${f.id})">
+                ${isAtivo ? 'Inativar' : 'Ativar'}
+              </button>
+              <button class="btn-danger btn-sm" onclick="excluirFuncionario(${f.id})">Excluir</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function abrirEditarFuncionario(id) {
+      const f = funcionarios.find(item => item.id === id);
+      if (!f) return;
+      document.getElementById('editFuncId').value = f.id;
+      document.getElementById('editFuncNome').value = f.nome || '';
+      document.getElementById('editFuncCpf').value = f.cpf || '';
+      document.getElementById('editFuncSenha').value = f.senha || '';
+      document.getElementById('editFuncCargo').value = f.cargo || '';
+      document.getElementById('editFuncTurno').value = f.turno || 'Integral';
+      document.getElementById('editFuncTelefone').value = f.telefone || '';
+      document.getElementById('editFuncSalario').value = Number(f.salario || 0);
+      document.getElementById('modalEditarFunc').classList.add('open');
+    }
+
+    function salvarEdicaoFuncionario(e) {
+      e.preventDefault();
+      const id = Number(document.getElementById('editFuncId').value);
+      const f = funcionarios.find(item => item.id === id);
+      if (!f) return;
+
+      const novoCpf = formatarCpf(document.getElementById('editFuncCpf').value);
+      const novoCpfLimpo = somenteDigitos(novoCpf);
+      const novaSenha = document.getElementById('editFuncSenha').value.trim();
+
+      if (novoCpfLimpo.length !== 11) {
+        alert('Digite um CPF válido com 11 dígitos.');
+        return;
+      }
+      if (!novaSenha || novaSenha.length < 3) {
+        alert('A senha deve ter pelo menos 3 caracteres.');
+        return;
+      }
+      const duplicado = funcionarios.find(item => item.id !== id && somenteDigitos(item.cpf) === novoCpfLimpo);
+      if (duplicado) {
+        alert(`Outro funcionário (${duplicado.nome}) já usa o CPF ${novoCpf}.`);
+        return;
+      }
+
+      f.nome = document.getElementById('editFuncNome').value.trim();
+      f.cpf = novoCpf;
+      f.senha = novaSenha;
+      f.cargo = document.getElementById('editFuncCargo').value.trim();
+      f.turno = document.getElementById('editFuncTurno').value;
+      f.telefone = formatarTelefone(document.getElementById('editFuncTelefone').value);
+      f.salario = parseFloat(document.getElementById('editFuncSalario').value) || 0;
+
+      persistir();
+      fecharModal('modalEditarFunc');
+      renderFuncionarios();
+    }
+
+    function alternarStatusFuncionario(id) {
+      const f = funcionarios.find(item => item.id === id);
+      if (!f) return;
+      f.ativo = f.ativo === false ? true : false;
+      persistir();
+      renderFuncionarios();
+    }
+
+    function excluirFuncionario(id) {
+      if (!confirm('Deseja realmente excluir este funcionário?')) return;
+      funcionarios = funcionarios.filter(item => item.id !== id);
+      persistir();
+      renderFuncionarios();
+    }
+
+    function setModoCadastro(modo) {
+      modoCadastro = modo;
+      const btnBip = document.getElementById('btnModoBipador');
+      const btnMan = document.getElementById('btnModoManual');
+      const btnGerar = document.getElementById('btnGerarCodigo');
+      const desc = document.getElementById('modoDescricao');
+      const inputCod = document.getElementById('novoCodigo');
+
+      if (modo === 'bipador') {
+        btnBip.classList.add('active-mode');
+        btnMan.classList.remove('active-mode');
+        btnGerar.style.display = 'none';
+        inputCod.placeholder = 'Bipe ou digite o código';
+        desc.innerHTML = '<b>Modo Bipador ativo:</b> Bipe o código de barras do produto. Ao apertar <b>ENTER</b>, o foco vai direto para o <b>Nome do Produto</b>.';
+      } else {
+        btnMan.classList.add('active-mode');
+        btnBip.classList.remove('active-mode');
+        btnGerar.style.display = 'inline-block';
+        inputCod.placeholder = 'Digite ou clique em Gerar';
+        desc.innerHTML = '<b>Modo Manual ativo:</b> Digite o código manualmente ou clique em <b>Gerar</b> para criar um código interno automático.';
+      }
+      inputCod.focus();
+    }
+
+    function gerarCodigoAutomatico() {
+      const rand = Math.floor(100000 + Math.random() * 900000);
+      document.getElementById('novoCodigo').value = `INT${rand}`;
+      document.getElementById('novoNome').focus();
+    }
+
+    function atualizarPreviewMargem() {
+      const custo = parseFloat(document.getElementById('novoCusto').value) || 0;
+      const venda = parseFloat(document.getElementById('novoPreco').value) || 0;
+      const lucro = venda - custo;
+      const pct = venda > 0 ? ((lucro / venda) * 100) : 0;
+      const el = document.getElementById('previewMargemCadastro');
+      el.style.color = lucro >= 0 ? 'var(--accent-2)' : 'var(--danger)';
+      el.textContent = `Margem estimada: ${fmt(lucro)} (${pct.toFixed(1)}%)`;
+    }
+
+    function switchTab(tab) {
+      document.querySelectorAll('.nav-tabs button').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+      document.getElementById(`tab-${tab}`).classList.add('active');
+      document.getElementById(`sec-${tab}`).classList.add('active');
+      renderAll();
+      if (tab === 'produtos') {
+        setTimeout(() => document.getElementById('novoCodigo').focus(), 50);
+      }
+      if (tab === 'pagamentos') {
+        renderConfigPagamentos();
+      }
+      if (tab === 'funcionarios') {
+        renderFuncionarios();
+        setTimeout(() => document.getElementById('funcNome').focus(), 50);
+      }
+      if (tab === 'estabelecimento') {
+        preencherFormularioEstab();
+      }
+      if (tab === 'config') {
+        preencherCamposGestaoAdm();
+      }
+    }
+
+    function renderKPIs() {
+      const faturamento = vendas.reduce((s, v) => s + Number(v.total || 0), 0);
+      const totalVendas = vendas.length;
+      const ticketMedio = totalVendas > 0 ? faturamento / totalVendas : 0;
+      const custoEstoque = produtos.reduce((s, p) => s + (Number(p.custo || 0) * Number(p.estoque || 0)), 0);
+      const valorEstoque = produtos.reduce((s, p) => s + (Number(p.preco || 0) * Number(p.estoque || 0)), 0);
+      const lucroPotencial = valorEstoque - custoEstoque;
+      const criticos = produtos.filter(p => Number(p.estoque || 0) <= 5).length;
+
+      document.getElementById('kpiGrid').innerHTML = `
+        <div class="kpi">
+          <span class="kpi-label">Faturamento Total</span>
+          <span class="kpi-value">${fmt(faturamento)}</span>
+          <span class="kpi-sub">${totalVendas} venda(s) concluída(s)</span>
+        </div>
+        <div class="kpi">
+          <span class="kpi-label">Ticket Médio</span>
+          <span class="kpi-value" style="color:var(--info);">${fmt(ticketMedio)}</span>
+          <span class="kpi-sub">Média por atendimento</span>
+        </div>
+        <div class="kpi">
+          <span class="kpi-label">Estoque (Venda / Lucro Est.)</span>
+          <span class="kpi-value" style="color:var(--purple);">${fmt(valorEstoque)}</span>
+          <span class="kpi-sub">Custo: ${fmt(custoEstoque)} | Lucro est.: ${fmt(lucroPotencial)}</span>
+        </div>
+        <div class="kpi">
+          <span class="kpi-label">Estoque Baixo / Zerado</span>
+          <span class="kpi-value" style="color:${criticos > 0 ? 'var(--warn)' : 'var(--accent-2)'};">${criticos}</span>
+          <span class="kpi-sub">Itens com até 5 unidades</span>
+        </div>
+      `;
+    }
+
+    function renderDashboard() {
+      const tbodyPagto = document.getElementById('pagtoResumoBody');
+      const cardsPagto = document.getElementById('pagtoCardsGrid');
+
+      const dadosFormas = FORMAS_PADRAO.map(fp => {
+        const lista = vendas.filter(v => normalizarFormaVenda(v.forma) === fp.nome);
+        const soma = lista.reduce((acc, v) => acc + Number(v.total || 0), 0);
+        return { ...fp, qtd: lista.length, soma };
+      });
+
+      cardsPagto.innerHTML = dadosFormas.map(item => `
+        <div class="pagto-mini">
+          <span style="font-size:0.82rem; color:var(--muted);">${item.icone} <b>${item.nome}</b></span>
+          <span style="font-size:1.2rem; font-weight:800; color:var(--accent-2);">${fmt(item.soma)}</span>
+          <span style="font-size:0.76rem; color:var(--muted);">${item.qtd} venda(s)</span>
+        </div>
+      `).join('');
+
+      tbodyPagto.innerHTML = dadosFormas.map(item => `
+        <tr>
+          <td><b>${item.icone} ${item.nome}</b></td>
+          <td>${item.qtd}</td>
+          <td><b>${fmt(item.soma)}</b></td>
+        </tr>
+      `).join('');
+
+      renderAuditoriaGeral();
+
+      const criticos = produtos.filter(p => Number(p.estoque || 0) <= 5);
+      const tbodyAlertas = document.getElementById('alertasEstoqueBody');
+
+      if (!criticos.length) {
+        tbodyAlertas.innerHTML = '<tr><td colspan="5" style="text-align:center; color:var(--muted);">Nenhum produto com estoque baixo no momento.</td></tr>';
+      } else {
+        tbodyAlertas.innerHTML = criticos.map(p => {
+          const zerado = Number(p.estoque) <= 0;
+          return `
+            <tr>
+              <td>#${p.codigo}</td>
+              <td><b>${p.nome}</b></td>
+              <td>${p.estoque}</td>
+              <td><span class="${zerado ? 'tag-zero' : 'tag-low'}">${zerado ? 'Zerado' : 'Baixo'}</span></td>
+              <td><button class="btn-primary btn-sm" onclick="reporRapido(${p.id}, 10)">+10 un.</button></td>
+            </tr>
+          `;
+        }).join('');
+      }
+    }
+
+    function renderProdutos() {
+      const termo = (document.getElementById('filtroProduto')?.value || '').trim().toLowerCase();
+      const lista = produtos.filter(p =>
+        p.nome.toLowerCase().includes(termo) || String(p.codigo).toLowerCase().includes(termo)
+      );
+
+      const tbody = document.getElementById('produtosAdmBody');
+      if (!lista.length) {
+        tbody.innerHTML = '<tr><td colspan="8" style="text-align:center; color:var(--muted);">Nenhum produto encontrado.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = lista.map(p => {
+        const est = Number(p.estoque || 0);
+        const custo = Number(p.custo || 0);
+        const venda = Number(p.preco || 0);
+        const lucro = venda - custo;
+        const pct = venda > 0 ? ((lucro / venda) * 100) : 0;
+
+        const statusHtml = est <= 0
+          ? '<span class="tag-zero">Sem estoque</span>'
+          : est <= 5
+            ? '<span class="tag-low">Estoque baixo</span>'
+            : '<span class="tag-ok">Normal</span>';
+
+        return `
+          <tr>
+            <td>#${p.codigo}</td>
+            <td><b>${p.nome}</b></td>
+            <td>${fmt(custo)}</td>
+            <td><b>${fmt(venda)}</b></td>
+            <td style="color:${lucro >= 0 ? 'var(--accent-2)' : 'var(--danger)'}; font-weight:700;">
+              ${fmt(lucro)} (${pct.toFixed(1)}%)
+            </td>
+            <td><b>${est}</b></td>
+            <td>${statusHtml}</td>
+            <td class="actions-cell">
+              <button class="btn-info btn-sm" onclick="reporRapido(${p.id}, 10)">+10</button>
+              <button class="btn-sm" onclick="abrirEditar(${p.id})">Editar</button>
+              <button class="btn-danger btn-sm" onclick="excluirProduto(${p.id})">Excluir</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderVendas() {
+      const filtro = document.getElementById('filtroPagto')?.value || 'TODAS';
+      const lista = filtro === 'TODAS'
+        ? vendas
+        : vendas.filter(v => normalizarFormaVenda(v.forma) === filtro);
+      const tbody = document.getElementById('vendasAdmBody');
+
+      if (!lista.length) {
+        tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; color:var(--muted);">Nenhuma venda encontrada para o filtro selecionado.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = lista.map(v => {
+        const qtdItens = (v.itens || []).reduce((a, b) => a + Number(b.qtd || 0), 0);
+        const formaExibida = normalizarFormaVenda(v.forma);
+        const operadorTexto = v.operador ? `<br><span style="font-size:0.75rem; color:var(--muted);">Operador: ${v.operador}</span>` : '';
+        return `
+          <tr>
+            <td>${v.data || ''} ${v.hora || ''}${operadorTexto}</td>
+            <td>${qtdItens} item(ns)</td>
+            <td>${formaExibida}</td>
+            <td><b>${fmt(v.total)}</b></td>
+            <td class="actions-cell">
+              <button class="btn-info btn-sm" onclick="verDetalhesVenda(${v.id})">Detalhes</button>
+              <button class="btn-danger btn-sm" onclick="cancelarVenda(${v.id})">Estornar</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function criarProduto(e) {
+      e.preventDefault();
+      const codigo = document.getElementById('novoCodigo').value.trim();
+      const nome = document.getElementById('novoNome').value.trim();
+      const custo = parseFloat(document.getElementById('novoCusto').value) || 0;
+      const preco = parseFloat(document.getElementById('novoPreco').value);
+      const estoque = parseInt(document.getElementById('novoEstoque').value, 10);
+
+      const jaExiste = produtos.find(p => String(p.codigo).toLowerCase() === codigo.toLowerCase());
+      if (jaExiste) {
+        const repor = confirm(`O código #${codigo} já está cadastrado em "${jaExiste.nome}". Deseja somar +${estoque} ao estoque dele?`);
+        if (repor) {
+          jaExiste.estoque = Number(jaExiste.estoque || 0) + estoque;
+          jaExiste.custo = custo;
+          jaExiste.preco = preco;
+          localStorage.setItem(DB_PRODUTOS, JSON.stringify(produtos));
+          e.target.reset();
+          atualizarPreviewMargem();
+          renderAll();
+          document.getElementById('novoCodigo').focus();
+          salvarEstadoNoFirestore();
+        }
+        return;
+      }
+
+      const novoProduto = { id: Date.now(), codigo, nome, custo, preco, estoque };
+      produtos.push(novoProduto);
+      localStorage.setItem(DB_PRODUTOS, JSON.stringify(produtos));
+      e.target.reset();
+      atualizarPreviewMargem();
+      renderAll();
+      document.getElementById('novoCodigo').focus();
+      salvarEstadoNoFirestore();
+    }
+
+    function abrirEditar(id) {
+      const p = produtos.find(item => item.id === id);
+      if (!p) return;
+      document.getElementById('editId').value = p.id;
+      document.getElementById('editCodigo').value = p.codigo;
+      document.getElementById('editNome').value = p.nome;
+      document.getElementById('editCusto').value = Number(p.custo || 0);
+      document.getElementById('editPreco').value = p.preco;
+      document.getElementById('editEstoque').value = p.estoque;
+      document.getElementById('modalEditar').classList.add('open');
+    }
+
+    function salvarEdicaoProduto(e) {
+      e.preventDefault();
+      const id = Number(document.getElementById('editId').value);
+      const p = produtos.find(item => item.id === id);
+      if (!p) return;
+
+      p.codigo = document.getElementById('editCodigo').value.trim();
+      p.nome = document.getElementById('editNome').value.trim();
+      p.custo = parseFloat(document.getElementById('editCusto').value) || 0;
+      p.preco = parseFloat(document.getElementById('editPreco').value);
+      p.estoque = parseInt(document.getElementById('editEstoque').value, 10);
+
+      persistir();
+      fecharModal('modalEditar');
+      renderAll();
+    }
+
+    function reporRapido(id, qtd) {
+      const p = produtos.find(item => item.id === id);
+      if (!p) return;
+      p.estoque = Number(p.estoque || 0) + qtd;
+      persistir();
+      renderAll();
+    }
+
+    function excluirProduto(id) {
+      if (!confirm('Deseja realmente excluir este produto?')) return;
+      produtos = produtos.filter(item => item.id !== id);
+      persistir();
+      renderAll();
+    }
+
+    function verDetalhesVenda(id) {
+      const v = vendas.find(item => item.id === id);
+      if (!v) return;
+      const formaExibida = normalizarFormaVenda(v.forma);
+      const itensHtml = (v.itens || []).map(i =>
+        `<li>${i.qtd}x <b>${i.nome}</b> — ${fmt(i.preco)} cada = <b>${fmt(i.qtd * i.preco)}</b></li>`
+      ).join('');
+
+      document.getElementById('detalhesVendaConteudo').innerHTML = `
+        <div><b>Data/Hora:</b> ${v.data || ''} às ${v.hora || ''}</div>
+        ${v.operador ? `<div><b>Operador(a):</b> ${v.operador} (${v.operadorCpf || ''})</div>` : ''}
+        <div><b>Pagamento:</b> ${formaExibida}</div>
+        <div><b>Total:</b> ${fmt(v.total)}</div>
+        ${formaExibida === 'Dinheiro' ? `<div><b>Recebido:</b> ${fmt(v.recebido)} | <b>Troco:</b> ${fmt(v.troco)}</div>` : ''}
+        <hr style="border-color:var(--border);">
+        <b>Itens vendidos:</b>
+        <ul style="padding-left:18px; display:flex; flex-direction:column; gap:4px;">${itensHtml}</ul>
+      `;
+      document.getElementById('modalDetalhesVenda').classList.add('open');
+    }
+
+    function cancelarVenda(id) {
+      const v = vendas.find(item => item.id === id);
+      if (!v) return;
+      if (!confirm('Estornar esta venda e devolver os itens ao estoque?')) return;
+
+      (v.itens || []).forEach(item => {
+        const prod = produtos.find(p => p.id === item.id);
+        if (prod) prod.estoque = Number(prod.estoque || 0) + Number(item.qtd || 0);
+      });
+
+      vendas = vendas.filter(item => item.id !== id);
+      persistir();
+      renderAll();
+    }
+
+    function exportarJSON() {
+      const payload = JSON.stringify({ produtos, vendas, estabelecimento, formasPagamento, funcionarios, sessaoCaixa, aberturasCaixa, movCaixa, exportadoEm: new Date().toISOString() }, null, 2);
+      baixarArquivo(payload, 'backup-pdv-mercado.json', 'application/json');
+    }
+
+    function exportarVendasCSV() {
+      const linhas = ['ID;Data;Hora;Operador;Pagamento;Total;Itens'];
+      vendas.forEach(v => {
+        const resumoItens = (v.itens || []).map(i => `${i.qtd}x ${i.nome}`).join(' | ');
+        linhas.push(`${v.id};${v.data || ''};${v.hora || ''};"${v.operador || ''}";${normalizarFormaVenda(v.forma)};${Number(v.total || 0).toFixed(2)};"${resumoItens}"`);
+      });
+      baixarArquivo(linhas.join('\n'), 'relatorio-vendas-pdv.csv', 'text/csv;charset=utf-8;');
+    }
+
+    function baixarArquivo(conteudo, nomeArquivo, mime) {
+      const blob = new Blob([conteudo], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = nomeArquivo;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function limparVendas() {
+      if (!confirm('Tem certeza que deseja apagar todo o histórico de vendas?')) return;
+      vendas = [];
+      persistir();
+      renderAll();
+    }
+
+    function fecharModal(id) {
+      document.getElementById(id).classList.remove('open');
+    }
+
+    document.getElementById('novoCodigo').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && modoCadastro === 'bipador') {
+        e.preventDefault();
+        const cod = e.target.value.trim();
+        if (!cod) return;
+        const existente = produtos.find(p => String(p.codigo).toLowerCase() === cod.toLowerCase());
+        if (existente) {
+          document.getElementById('novoNome').value = existente.nome;
+          document.getElementById('novoCusto').value = Number(existente.custo || 0);
+          document.getElementById('novoPreco').value = Number(existente.preco || 0);
+          atualizarPreviewMargem();
+        }
+        document.getElementById('novoNome').focus();
+      }
+    });
+
+    function renderAll() {
+      carregarEstado();
+      renderLogoUI();
+      renderKPIs();
+      renderDashboard();
+      renderProdutos();
+      renderVendas();
+      renderConfigPagamentos();
+      renderFuncionarios();
+      preencherCamposGestaoAdm();
+    }
+
+    window.addEventListener('storage', sincronizarAcessoAdm);
+    window.addEventListener('focus', sincronizarAcessoAdm);
+
+    sincronizarAcessoAdm();
+    iniciarEscutaFirestore();
+    if (document.getElementById('admPainelApp').style.display === 'flex') {
+      preencherFormularioEstab();
+      atualizarPreviewMargem();
+    }
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch((err) => {
+          console.error("Erro ao registrar Service Worker:", err);
+        });
+      });
+    }
+  </script>
+</body>
+</html>
