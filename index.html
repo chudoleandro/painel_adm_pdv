@@ -145,6 +145,17 @@
       display: none;
     }
 
+    .adm-licenca-info {
+      background: #f0fdf4;
+      border: 1px solid #86efac;
+      color: #166534;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      display: none;
+    }
+
     .adm-auth-footer {
       background: var(--bar-dark);
       color: #e2e8f0;
@@ -660,13 +671,23 @@
       </div>
 
       <div class="adm-auth-body">
+        <div class="field-group" id="boxIdLicencaAuth">
+          <label for="inputIdLicencaAdm">ID da Licença (idLicenca)</label>
+          <div class="input-with-btn">
+            <input id="inputIdLicencaAdm" type="text" placeholder="Ex: mercearia_central_a8f2" autocomplete="off" />
+            <button type="button" class="btn-info btn-sm" onclick="aplicarIdLicencaManual()">Validar</button>
+          </div>
+        </div>
+
+        <div id="admLicencaInfo" class="adm-licenca-info"></div>
+
         <span id="admModoPill" class="adm-mode-pill">Primeiro Acesso</span>
         <div id="admAuthErro" class="adm-erro-box"></div>
 
         <!-- FORMULÁRIO DE PRIMEIRO ACESSO (QUANDO NÃO HÁ CONTA ADM) -->
         <form id="formPrimeiroAcessoAdm" onsubmit="cadastrarPrimeiroAcessoAdm(event)" style="display:none; flex-direction:column; gap:12px;">
           <div style="background:var(--peach-soft); border:1px solid #fed7aa; border-radius:8px; padding:10px 12px; font-size:0.82rem; color:#334155;">
-            Nenhuma conta de administrador foi encontrada. Crie o seu <b>Usuário</b> e <b>Senha</b> de ADM para liberar o painel.
+            Licença confirmada! Crie o seu <b>Usuário</b> e <b>Senha</b> de ADM para liberar o painel.
           </div>
 
           <div class="field-group">
@@ -727,6 +748,7 @@
         <img id="headerLogo" class="brand-logo" alt="Logo do Estabelecimento" />
         <span id="headerTitulo">⚙️ Painel ADM — PDV Mercado</span>
         <span id="admUsuarioLogadoPill" class="pill">ADM</span>
+        <span id="licencaHeaderPill" class="pill">Licença: —</span>
         <span id="firebaseStatusPill" class="pill">🔥 Firestore Conectando...</span>
       </div>
       <div class="nav-tabs">
@@ -1152,8 +1174,19 @@
       <section id="sec-config" class="section">
         <div class="card">
           <div class="card-head">
-            <h3>Acesso e Credenciais do Administrador</h3>
+            <h3>Licença Mensal &amp; Credenciais do Administrador</h3>
             <span id="infoUsuarioAdmAtual" style="font-size:0.84rem; color:var(--orange-2); font-weight:800;"></span>
+          </div>
+
+          <div class="helper-bar">
+            <div>
+              <b>ID da Licença vinculada:</b> <span id="configLicencaIdTexto">—</span>
+              <span id="configLicencaVencTexto" style="margin-left:8px; color:var(--muted);"></span>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <input id="configNovoIdLicenca" type="text" placeholder="Alterar idLicenca..." style="width:200px;" />
+              <button type="button" class="btn-info btn-sm" onclick="trocarLicencaPeloPainel()">Atualizar Licença</button>
+            </div>
           </div>
 
           <div class="adm-split-grid">
@@ -1196,7 +1229,7 @@
               <div style="font-size:0.82rem; color:#7f1d1d; line-height:1.45;">
                 Ao excluir a conta do ADM, <b>apenas o login de administrador é removido</b>. Todo o banco de dados (produtos, estoque, vendas, funcionários, estabelecimento e movimentações) é <b>mantido intacto</b>.
                 <br><br>
-                Na próxima abertura do painel, o sistema exibirá novamente a opção de <b>Primeiro Acesso</b> para cadastrar um novo usuário e senha.
+                Na próxima abertura do painel, caso a licença esteja ativa, o sistema exibirá novamente a opção de <b>Primeiro Acesso</b> para cadastrar um novo usuário e senha.
               </div>
 
               <div class="field-group">
@@ -1333,7 +1366,16 @@
     const DB_ABERTURAS_CAIXA = 'pdv_mercado_aberturas_caixa_v1';
     const DB_MOV_CAIXA = 'pdv_mercado_mov_caixa_v1';
     const DB_ADM_CREDENCIAL = 'pdv_mercado_admin_credenciais_v1';
+    const DB_LICENCA_PDV_KEY = 'pdv_mercado_id_licenca_v1';
     const SESSION_ADM_KEY = 'pdv_mercado_adm_autenticado_v1';
+
+    let idLicencaAtiva = '';
+    let unsubscribeLicenca = null;
+    let dadosLicencaAtual = null;
+    let estadoLicenca = {
+      valida: false,
+      motivo: 'Informe o ID da Licença (idLicenca) para liberar o sistema.'
+    };
 
     const FORMAS_PADRAO = [
       { id: 'Pix', nome: 'Pix', icone: '💠', ativo: true, detalhe: '', pixQrCodeBase64: '' },
@@ -1368,6 +1410,139 @@
 
     const fmt = (v) => Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 
+    function obterIdLicencaInicial() {
+      const params = new URLSearchParams(window.location.search);
+      const daUrl = (params.get('licenca') || params.get('idLicenca') || '').trim();
+      if (daUrl) {
+        localStorage.setItem(DB_LICENCA_PDV_KEY, daUrl);
+        return daUrl;
+      }
+      return (localStorage.getItem(DB_LICENCA_PDV_KEY) || '').trim();
+    }
+
+    function avaliarDocumentoLicenca(data) {
+      if (!data) {
+        return { valida: false, motivo: 'Licença não encontrada em licencas_pdv no Firebase.' };
+      }
+      const ativa = Boolean(data.ativo ?? data.ativa);
+      if (!ativa) {
+        return { valida: false, motivo: 'Mensalidade bloqueada ou inativa no painel de gestão.' };
+      }
+      const dtVenc = data.dataVencimento?.toDate
+        ? data.dataVencimento.toDate()
+        : (data.dataVencimento ? new Date(data.dataVencimento) : null);
+
+      if (dtVenc && !Number.isNaN(dtVenc.getTime()) && dtVenc.getTime() < Date.now()) {
+        return {
+          valida: false,
+          motivo: `Mensalidade vencida em ${dtVenc.toLocaleDateString('pt-BR')}. Regularize o pagamento.`
+        };
+      }
+      return { valida: true, motivo: 'Licença ativa e em dia.' };
+    }
+
+    function atualizarInfoLicencaUI() {
+      const inputAuth = document.getElementById('inputIdLicencaAdm');
+      if (inputAuth && document.activeElement !== inputAuth && !inputAuth.value) {
+        inputAuth.value = idLicencaAtiva;
+      }
+
+      const infoBox = document.getElementById('admLicencaInfo');
+      if (infoBox) {
+        if (idLicencaAtiva && estadoLicenca.valida) {
+          const loja = dadosLicencaAtual?.lojaNome ? ` • ${dadosLicencaAtual.lojaNome}` : '';
+          const dtVenc = dadosLicencaAtual?.dataVencimento?.toDate
+            ? dadosLicencaAtual.dataVencimento.toDate().toLocaleDateString('pt-BR')
+            : '';
+          infoBox.style.display = 'block';
+          infoBox.textContent = `✅ Licença Ativa: ${idLicencaAtiva}${loja}${dtVenc ? ` • Venc.: ${dtVenc}` : ''}`;
+        } else {
+          infoBox.style.display = 'none';
+          infoBox.textContent = '';
+        }
+      }
+
+      const pillLic = document.getElementById('licencaHeaderPill');
+      if (pillLic) {
+        pillLic.textContent = idLicencaAtiva ? `Licença: ${idLicencaAtiva}` : 'Licença: —';
+      }
+
+      const cfgId = document.getElementById('configLicencaIdTexto');
+      if (cfgId) cfgId.textContent = idLicencaAtiva || 'Nenhuma';
+
+      const cfgInput = document.getElementById('configNovoIdLicenca');
+      if (cfgInput && document.activeElement !== cfgInput) {
+        cfgInput.value = idLicencaAtiva || '';
+      }
+
+      const cfgVenc = document.getElementById('configLicencaVencTexto');
+      if (cfgVenc) {
+        const dtVenc = dadosLicencaAtual?.dataVencimento?.toDate
+          ? dadosLicencaAtual.dataVencimento.toDate().toLocaleDateString('pt-BR')
+          : '-';
+        const stTxt = estadoLicenca.valida ? 'Ativa' : 'Bloqueada/Vencida';
+        cfgVenc.textContent = `(${stTxt} • Vencimento: ${dtVenc})`;
+      }
+    }
+
+    function iniciarMonitoramentoLicenca() {
+      idLicencaAtiva = obterIdLicencaInicial();
+      atualizarInfoLicencaUI();
+
+      if (unsubscribeLicenca) {
+        unsubscribeLicenca();
+        unsubscribeLicenca = null;
+      }
+
+      if (!dbFirestore || !idLicencaAtiva) {
+        dadosLicencaAtual = null;
+        estadoLicenca = {
+          valida: false,
+          motivo: 'Informe o ID da Licença (idLicenca) gerado no painel de gestão.'
+        };
+        sincronizarAcessoAdm();
+        return;
+      }
+
+      unsubscribeLicenca = dbFirestore
+        .collection('licencas_pdv')
+        .doc(idLicencaAtiva)
+        .onSnapshot((snap) => {
+          dadosLicencaAtual = snap.exists ? snap.data() : null;
+          estadoLicenca = avaliarDocumentoLicenca(dadosLicencaAtual);
+          if (!estadoLicenca.valida) {
+            sessionStorage.removeItem(SESSION_ADM_KEY);
+          }
+          sincronizarAcessoAdm();
+        }, (err) => {
+          console.error('Erro ao monitorar licença:', err);
+          dadosLicencaAtual = null;
+          estadoLicenca = { valida: false, motivo: 'Falha ao consultar a licença no Firestore.' };
+          sincronizarAcessoAdm();
+        });
+    }
+
+    function aplicarIdLicencaManual() {
+      const val = (document.getElementById('inputIdLicencaAdm')?.value || '').trim();
+      if (!val) {
+        mostrarErroAdmAuth('Digite o ID da licença gerado no painel de gestão.');
+        return;
+      }
+      localStorage.setItem(DB_LICENCA_PDV_KEY, val);
+      iniciarMonitoramentoLicenca();
+    }
+
+    function trocarLicencaPeloPainel() {
+      const val = (document.getElementById('configNovoIdLicenca')?.value || '').trim();
+      if (!val) {
+        alert('Digite um ID de licença válido.');
+        return;
+      }
+      localStorage.setItem(DB_LICENCA_PDV_KEY, val);
+      iniciarMonitoramentoLicenca();
+      alert('ID da licença atualizado. Monitorando status...');
+    }
+
     function setStatusFirebase(texto, online = true) {
       const pill = document.getElementById('firebaseStatusPill');
       const tag = document.getElementById('admAuthStatusTag');
@@ -1401,6 +1576,7 @@
           sessaoCaixa,
           aberturasCaixa,
           movCaixa,
+          idLicenca: idLicencaAtiva || null,
           atualizadoEm: new Date().toISOString()
         }, { merge: true });
         setStatusFirebase('🔥 Firestore Sincronizado', true);
@@ -1417,6 +1593,7 @@
           await docAdmRef.set({
             usuario: cred.usuario,
             senha: cred.senha,
+            idLicenca: idLicencaAtiva || null,
             criadoEm: cred.criadoEm || new Date().toISOString(),
             atualizadoEm: new Date().toISOString()
           });
@@ -1570,7 +1747,7 @@
     }
 
     function atualizarBrandingAuth() {
-      const nomeEstab = (estabelecimento.nome || 'PDV Mercado').trim();
+      const nomeEstab = (dadosLicencaAtual?.lojaNome || estabelecimento.nome || 'PDV Mercado').trim();
       const elNome = document.getElementById('authEstabNome');
       const authLogo = document.getElementById('authLogo');
       const authIcon = document.getElementById('authBadgeIcon');
@@ -1591,6 +1768,7 @@
     function sincronizarAcessoAdm() {
       carregarEstado();
       atualizarBrandingAuth();
+      atualizarInfoLicencaUI();
       limparErroAdmAuth();
 
       const authScreen = document.getElementById('admAuthScreen');
@@ -1600,6 +1778,19 @@
       const pill = document.getElementById('admModoPill');
       const subtitulo = document.getElementById('authSubtitulo');
       const statusTag = document.getElementById('admAuthStatusTag');
+
+      if (!estadoLicenca.valida) {
+        sessionStorage.removeItem(SESSION_ADM_KEY);
+        painelApp.style.display = 'none';
+        authScreen.style.display = 'flex';
+        formPrimeiro.style.display = 'none';
+        formLogin.style.display = 'none';
+        pill.textContent = 'Licença Bloqueada';
+        subtitulo.textContent = estadoLicenca.motivo;
+        if (statusTag) statusTag.textContent = 'Acesso Bloqueado';
+        mostrarErroAdmAuth(estadoLicenca.motivo);
+        return;
+      }
 
       const temConta = !!(credencialAdm && credencialAdm.usuario && credencialAdm.senha);
       const autenticado = temConta && sessionStorage.getItem(SESSION_ADM_KEY) === '1';
@@ -1620,7 +1811,7 @@
 
       if (!temConta) {
         pill.textContent = 'Primeiro Acesso';
-        subtitulo.textContent = 'Crie o usuário e a senha do administrador para iniciar';
+        subtitulo.textContent = 'Licença ativa — crie o usuário e senha do ADM para iniciar';
         if (statusTag) statusTag.textContent = 'Configuração Inicial';
         formPrimeiro.style.display = 'flex';
         formLogin.style.display = 'none';
@@ -1639,6 +1830,11 @@
       e.preventDefault();
       carregarEstado();
       limparErroAdmAuth();
+
+      if (!estadoLicenca.valida) {
+        sincronizarAcessoAdm();
+        return;
+      }
 
       if (credencialAdm && credencialAdm.usuario && credencialAdm.senha) {
         sincronizarAcessoAdm();
@@ -1682,6 +1878,11 @@
       carregarEstado();
       limparErroAdmAuth();
 
+      if (!estadoLicenca.valida) {
+        sincronizarAcessoAdm();
+        return;
+      }
+
       if (!credencialAdm || !credencialAdm.usuario || !credencialAdm.senha) {
         sincronizarAcessoAdm();
         return;
@@ -1719,6 +1920,7 @@
           novoUserInput.value = credencialAdm.usuario;
         }
       }
+      atualizarInfoLicencaUI();
     }
 
     async function alterarCredenciaisAdm(e) {
@@ -2715,7 +2917,7 @@
     }
 
     function exportarJSON() {
-      const payload = JSON.stringify({ produtos, vendas, estabelecimento, formasPagamento, funcionarios, sessaoCaixa, aberturasCaixa, movCaixa, exportadoEm: new Date().toISOString() }, null, 2);
+      const payload = JSON.stringify({ produtos, vendas, estabelecimento, formasPagamento, funcionarios, sessaoCaixa, aberturasCaixa, movCaixa, idLicenca: idLicencaAtiva, exportadoEm: new Date().toISOString() }, null, 2);
       baixarArquivo(payload, 'backup-pdv-mercado.json', 'application/json');
     }
 
@@ -2767,6 +2969,7 @@
 
     function renderAll() {
       carregarEstado();
+      atualizarInfoLicencaUI();
       renderLogoUI();
       renderKPIs();
       renderDashboard();
@@ -2777,10 +2980,15 @@
       preencherCamposGestaoAdm();
     }
 
-    window.addEventListener('storage', sincronizarAcessoAdm);
-    window.addEventListener('focus', sincronizarAcessoAdm);
+    window.addEventListener('storage', () => {
+      iniciarMonitoramentoLicenca();
+      sincronizarAcessoAdm();
+    });
+    window.addEventListener('focus', () => {
+      sincronizarAcessoAdm();
+    });
 
-    sincronizarAcessoAdm();
+    iniciarMonitoramentoLicenca();
     iniciarEscutaFirestore();
     if (document.getElementById('admPainelApp').style.display === 'flex') {
       preencherFormularioEstab();
